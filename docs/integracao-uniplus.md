@@ -73,6 +73,28 @@ A versão 0.7.1 corrige isso:
   4. consulta também `GET /wc/v3/orders`, e o porteiro devolve uma lista vazia.
 - **Falta:** a fila tem 7.766 produtos marcados, e com limite 1 é um produto por passada. **Próximo passo (28/11):** olhar a tela "Alteração em massa dos produtos" no Uniplus (sem aplicar nada) e deixar marcados só os produtos do site. Depois: vincular os 56 produtos (deixar o Código no E-commerce vazio para o Uniplus "criar" e o porteiro ligar pelo SKU, ou colocar o ID e marcar a caixinha), liberar o limite e testar "zerou → some".
 
+### Configuração WooCommerce "Brinquelandia" no Uniplus (registro de 30/11/2026, antes de recriar)
+
+- **Geral:**
+  - Tipo WooCommerce; Nome `Brinquelandia`; Ativo ligado.
+  - Usuário `rtiauto.suporte@gmail.com`, com senha oculta (só serve para enviar imagens, que não usamos).
+  - Código da empresa `2`.
+  - App key termina em `…e9667f8` (chave REST "Uniplus" do WooCommerce). App secret: o da mesma chave.
+  - Quantidade de registros por consulta `20`; tempo de espera `20` s.
+  - Filtro de pedidos "Todos os pedidos disponíveis"; Ambiente **Produção**.
+  - URL de homologação e de produção: `https://bazarbrinquelandia.com.br/wp-json/wc/v3`.
+  - Habilitar log das comunicações: ligado.
+- **Produto:**
+  - Desligados: Enviar nome, Enviar imagem, Enviar categoria, Enviar saldo previsto e Cadastrar variação.
+  - Pauta de preço: Preço base.
+  - Limite `1`.
+- **Pedido (Geral):** Dias para atualização `7`; Vendedor vazio; Tipo de faturamento "Pedido"; e-mail da NF-e desligado.
+
+**Plano em andamento:**
+1. Excluir esta configuração (para limpar as 7.766 marcações e os IDs antigos).
+2. Recriar igual (com limite 2).
+3. Incluir só os 56 produtos do site (`docs/produtos-site-uniplus.csv`), um a um, em Produtos → OPÇÕES → E-commerce → Incluir, com Código E-commerce em branco e Enviar marcado.
+
 ## Pendências
 
 1. Confirmar que a fila rodou: o "Último acesso" da chave Uniplus deve mudar para depois de 16:28. Depois, comparar com o estado de antes, na parte 2 do teste.
