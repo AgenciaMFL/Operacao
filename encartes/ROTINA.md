@@ -7,6 +7,7 @@ A notificação para o celular é a mensagem final da sessão: deixe-a curta e d
 1. Leia `clientes/CLIENTE.json`. A seção `figma` diz o arquivo e a página onde o encarte é colocado.
 2. Com o MCP do Figma, rode `get_metadata` na página (`pagina_node_id`).
    - Os encartes são os elementos de primeiro nível da página (imagens/frames).
+     Ignore elementos ocultos (`hidden="true"`) e vazios (largura ou altura 0).
    - Ordene de cima para baixo (menor `y` primeiro; empate: menor `x`).
    - Se a página estiver vazia: pare e responda só "Sem encarte novo no Figma".
    - Se a quantidade for diferente do número de `slots` do JSON: pare e termine com
