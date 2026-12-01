@@ -12,9 +12,13 @@ A notificação para o celular é a mensagem final da sessão: deixe-a curta e d
    - Se a página estiver vazia: pare e responda só "Sem encarte novo no Figma".
    - Se a quantidade for diferente do número de `slots` do JSON: pare e termine com
      "⚠️ Encarte <cliente>: achei N imagens no Figma, esperava M. Nada foi trocado." 
-3. Para cada encarte, na ordem, rode `download_assets` com `defaultFormat` = `formato` e
-   `defaultScale` = `escala` do JSON, e baixe o `export` com curl para uma pasta nova e vazia
-   no scratchpad, com os nomes `1.jpg`, `2.jpg`... (na mesma ordem).
+3. Para cada encarte, na ordem, rode `download_assets` **sem** `defaultFormat`/`defaultScale` e use
+   a **imagem original** (`rawImages`): baixe todas e fique com a de maior resolução (as menores são
+   miniaturas). Só se não houver `rawImages`, use o `export` com `formato`/`escala` do JSON.
+   Salve com curl numa pasta nova e vazia no scratchpad como `1.jpg`, `2.jpg`... (mesma ordem).
+   - Se a imagem escolhida tiver menos de 1500 px de largura (encarte deitado) ou de altura
+     (encarte em pé), NÃO publique: termine com "⚠️ Encarte <cliente>: imagem do Figma em baixa
+     resolução (LxA px). Arraste o arquivo original para o Figma em vez de copiar e colar."
    Abra cada imagem e confira que é mesmo um encarte (folheto de ofertas). Se não for, pare e
    termine com "⚠️ Encarte <cliente>: ..." explicando o que achou.
 4. Rode `python3 scripts/trocar_encarte.py PASTA --cliente CLIENTE` a partir da raiz do repositório
