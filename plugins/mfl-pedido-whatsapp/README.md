@@ -59,3 +59,14 @@ Se a página de pedido recebido for montada no Elementor (sem o template padrão
 2. Finalize escolhendo "Entrega" sem endereço: deve aparecer erro pedindo o endereço.
 3. Preencha e finalize: o pedido aparece como **Aguardando contato** e o WhatsApp abre com o recibo.
 4. Atualize a página de pedido recebido: o WhatsApp **não** deve reabrir sozinho; o botão continua lá.
+
+## Uniplus API (consulta de estoque pelo site)
+
+Caminho alternativo à integração WooCommerce do Uniplus (travada pela fila de 7.766 produtos). O site **pergunta** ao Uniplus o saldo dos produtos que têm SKU (= Código do Uniplus) a cada 15 min e liga/atualiza o estoque. Tela: **WooCommerce → Uniplus API**.
+
+1. **IP de saída:** clique em "Verificar IP de saída" e passe o IP ao TI da loja — a API do Uniplus exige **IP fixo público liberado**. Se aparecerem IPs diferentes, passe todos.
+2. **Acesso:** Conta (`brinquelandia`) e Chave de acesso, ou o "Código de autorização" pronto. A chave fica só no banco do WP. Servidor em branco é descoberto pela conta.
+3. **Filial:** o código da filial do Leblon (vazio soma todas).
+4. **Modo:** comece em **Simular**, use "Testar conexão" e "Rodar agora", confira o registro, e só então mude para **Aplicar**. Teste primeiro com o BLOCO APARAS (SKU 15685).
+
+Freio: se todos os produtos achados numa passada vierem com saldo 0, nada é aplicado.

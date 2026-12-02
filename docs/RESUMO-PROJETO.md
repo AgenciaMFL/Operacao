@@ -42,7 +42,7 @@ Arquivo de passagem: tudo o que foi feito até aqui e o que falta, para continua
 - **Performance:** home no celular passou de 71 para 92–95 no PageSpeed. O "JS atrasado" do LiteSpeed quebrava o carrossel e o header, e foi **desligado** (não religar).
 - **Guia de cadastro** para a loja: `docs/guia-cadastrar-produto.md`.
 
-## 3. Plugin "MFL Pedido pelo WhatsApp" (v0.7.4)
+## 3. Plugin "MFL Pedido pelo WhatsApp" (v0.8.0)
 
 Código em `plugins/mfl-pedido-whatsapp/`. O zip é gerado com `cd plugins && zip -qr mfl-pedido-whatsapp.zip mfl-pedido-whatsapp` (o `*.zip` está no `.gitignore`).
 
@@ -102,11 +102,8 @@ Detalhes em `docs/integracao-uniplus.md`.
   - OAuth2 `client_credentials`, `scope=public-api`, endpoint `/oauth/token`, token válido por 60 min;
   - endpoint "saldo-estoque" (v1/v2) em `/public-api/...`;
   - na tela, o "Código de autorização" é o base64 de `brinquelandia:` (conta sem chave).
-- **Quando a chave chegar:**
-  1. Pegar a documentação ("Abrir documentação" na tela da API).
-  2. Criar no plugin uma tela de configuração (Conta, Chave, URL), para o usuário colar **direto no WP** e não no chat.
-  3. Criar a rotina WP-Cron de 15 min: token → saldo dos SKUs do site em lotes → `set_stock_quantity` / `manage_stock`.
-  4. Testar com o BLOCO APARAS.
+- **Módulo construído (02/12, v0.8.0):** `includes/class-mfl-pw-uniplus-api.php`, tela **WooCommerce → Uniplus API**. Tem IP de saída do site, campos Conta/Chave/Código/Servidor/Filial (chave só no banco), modos Desligado/Simular/Aplicar, WP-Cron de 15 min, teste de conexão, freio de "tudo zerado" e registro. Usa `GET /public-api/v2/saldo-estoque?produto={SKU}&filial=`, token OAuth2 `client_credentials` em `/oauth/token`, servidor pelo roteador `server-portal.intelidata.inf.br/roteador/endereco-servidor/{conta}`. Lógica testada com stubs.
+  - **Falta:** a chave da loja e o **IP fixo público liberado** no Uniplus (ver abaixo); depois: Verificar IP → passar ao TI → Testar → Simular → Aplicar, começando pelo BLOCO APARAS (15685).
 - **Alternativas, se a API não sair:**
   - o TI da loja remover em massa as marcações de e-commerce dos produtos fora do site (mensagem pronta no histórico);
   - subir o limite por uns dias para esvaziar a fila (a loja prefere 1–2).
@@ -114,7 +111,7 @@ Detalhes em `docs/integracao-uniplus.md`.
 
 ## 5. Pendências
 
-1. **Chave da API do Uniplus:** aguardando a loja. Depois, construir o módulo (seção 4).
+1. **Chave da API do Uniplus + IP fixo:** aguardando a loja. O módulo já está pronto (seção 4). O TI informou (02/12) que o uso da API exige **IP estático público** liberado — a tela "Uniplus API" mostra o IP de saída do servidor para passar ao TI. Como o plano é compartilhado na Hostinger, confirmar que o IP de saída é fixo (se mudar, a liberação quebra).
 2. **Trocar a chave REST "Uniplus" do WooCommerce.** Ela apareceu nos logs da Hostinger (o Uniplus a manda na URL) e no chat.
    1. Revogar a antiga.
    2. Criar outra com descrição **exatamente "Uniplus"**.
