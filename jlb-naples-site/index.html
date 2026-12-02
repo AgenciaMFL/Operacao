@@ -356,9 +356,15 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 .navpill{padding-left:14px}
 }
 
-.form-card{padding:clamp(10px,2vw,18px) !important}
-.lc-form{min-height:672px}
 .lang-pop[hidden]{display:none}
+.est-card{align-self:stretch;display:flex;align-items:center;justify-content:center;background:#ffffff}
+.est-cta{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:clamp(8px,2vw,20px)}
+.est-ico{display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:18px;background:#e8f1fa;color:#0b5aa6}
+.est-cta h3{margin:4px 0 0;font-size:26px;font-weight:600;color:#0f2443;letter-spacing:-.01em}
+.est-cta > p{margin:0;font-size:16px;line-height:1.6;color:#5b6573}
+.est-cta .btn-a{margin-top:6px}
+.est-note{margin:2px 0 0 !important;font-size:13px;color:#6b7480}
+@media (max-width:900px){.est-card{align-self:auto}}
 </style>
 </head>
 <body>
@@ -393,7 +399,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 </div>
 </div>
 </div>
-<a href="#contact" class="btn-a sm hide-sm"><span><span data-i18n="estimateBtn">Free Estimate</span></span><span class="arr"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a href="free-estimate/" class="btn-a sm hide-sm"><span><span data-i18n="estimateBtn">Free Estimate</span></span><span class="arr"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" data-action="toggleMenu" style="border: 0; background: #eef2f6; width: 44px; height: 44px; border-radius: 12px; align-items: center; justify-content: center; cursor: pointer; color: #0f2443"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
 </div>
 </div>
@@ -406,7 +412,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 <a tabindex="-1" href="#reviews" data-action="closeMenu" style="padding: 12px 0; color: #0f2443; text-decoration: none; font-size: 17px; font-weight: 600"><span data-i18n="nav.reviews">Reviews</span></a>
 <a tabindex="-1" href="#faq" data-action="closeMenu" style="padding: 12px 0; color: #0f2443; text-decoration: none; font-size: 17px; font-weight: 600"><span data-i18n="nav.faq">FAQ</span></a>
 <a tabindex="-1" href="tel:+12393626312" data-tel style="padding: 12px 0; color: #0b5aa6; text-decoration: none; font-size: 17px; font-weight: 700"><span data-i18n="callNow">Call Now</span> · <span data-phone>+1 (239) 362-6312</span></a>
-<a tabindex="-1" href="#contact" data-action="closeMenu" class="btn-a" style="margin-top: 10px"><span><span data-i18n="estimateBtn">Free Estimate</span></span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a tabindex="-1" href="free-estimate/" data-action="closeMenu" class="btn-a" style="margin-top: 10px"><span><span data-i18n="estimateBtn">Free Estimate</span></span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </div>
 </nav>
@@ -427,7 +433,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 <h1 style="margin: 0; font-size: clamp(38px, 5.2vw, 66px); line-height: 1.14; letter-spacing: -0.025em; font-weight: 600; color: #ffffff"><span data-i18n="heroTitle.a">Building the Pool You’ve</span> <em class="acc" style="color: #bfe0fa"><span data-i18n="heroTitle.b">Always Wanted</span></em></h1>
 <p style="margin: 0 auto; max-width: 600px; font-size: clamp(17px, 1.6vw, 19px); line-height: 1.6; color: #e2ebf4"><span data-i18n="heroSub">From the first sketch to the first swim, we build pools made to last — turning your backyard into your family’s favorite place at home.</span></p>
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 32px; margin-top: 6px">
-<a href="#contact" class="btn-a light"><span><span data-i18n="heroCta">Get Your Free Estimate</span></span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a href="free-estimate/" class="btn-a light"><span><span data-i18n="heroCta">Get Your Free Estimate</span></span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 <a href="tel:+12393626312" data-tel class="link-u"><span data-i18n="callUs">Call Us</span> · <span data-phone>+1 (239) 362-6312</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></a>
 </div>
 </div>
@@ -450,7 +456,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 <div class="body">
 <h3><span data-i18n="svc.s1t">Custom Pool Construction</span></h3>
 <p><span data-i18n="svc.s1d">A pool designed around your home and family — planned, permitted and built by one team.</span></p>
-<a href="#contact" class="btn-a sm" style="margin-top: 6px"><span><span data-i18n="learnMore">Learn More</span></span><span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a href="free-estimate/" class="btn-a sm" style="margin-top: 6px"><span><span data-i18n="learnMore">Learn More</span></span><span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </article>
 <article class="svc">
@@ -458,7 +464,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 <div class="body">
 <h3><span data-i18n="svc.s2t">Pool Renovation</span></h3>
 <p><span data-i18n="svc.s2d">Bring an older pool back to life with updated finishes, features and a fresh look.</span></p>
-<a href="#contact" class="btn-a sm" style="margin-top: 6px"><span><span data-i18n="learnMore">Learn More</span></span><span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a href="free-estimate/" class="btn-a sm" style="margin-top: 6px"><span><span data-i18n="learnMore">Learn More</span></span><span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </article>
 <article class="svc">
@@ -466,7 +472,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 <div class="body">
 <h3><span data-i18n="svc.s3t">Resurfacing</span></h3>
 <p><span data-i18n="svc.s3d">Replace rough, stained or worn surfaces with a smooth, durable new finish.</span></p>
-<a href="#contact" class="btn-a sm" style="margin-top: 6px"><span><span data-i18n="learnMore">Learn More</span></span><span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a href="free-estimate/" class="btn-a sm" style="margin-top: 6px"><span><span data-i18n="learnMore">Learn More</span></span><span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </article>
 <article class="svc">
@@ -474,7 +480,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 <div class="body">
 <h3><span data-i18n="svc.s4t">Tile Installation</span></h3>
 <p><span data-i18n="svc.s4d">Waterline and accent tile installed with care, built to handle sun and water.</span></p>
-<a href="#contact" class="btn-a sm" style="margin-top: 6px"><span><span data-i18n="learnMore">Learn More</span></span><span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a href="free-estimate/" class="btn-a sm" style="margin-top: 6px"><span><span data-i18n="learnMore">Learn More</span></span><span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </article>
 <article class="svc">
@@ -482,7 +488,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 <div class="body">
 <h3><span data-i18n="svc.s5t">Coping</span></h3>
 <p><span data-i18n="svc.s5d">Clean, solid pool edges that frame the water and complete the design.</span></p>
-<a href="#contact" class="btn-a sm" style="margin-top: 6px"><span><span data-i18n="learnMore">Learn More</span></span><span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a href="free-estimate/" class="btn-a sm" style="margin-top: 6px"><span><span data-i18n="learnMore">Learn More</span></span><span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </article>
 <article class="svc">
@@ -490,7 +496,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 <div class="body">
 <h3><span data-i18n="svc.s6t">Pavers &amp; Pool Decks</span></h3>
 <p><span data-i18n="svc.s6d">Comfortable, slip-conscious decks and pavers for lounging and entertaining.</span></p>
-<a href="#contact" class="btn-a sm" style="margin-top: 6px"><span><span data-i18n="learnMore">Learn More</span></span><span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a href="free-estimate/" class="btn-a sm" style="margin-top: 6px"><span><span data-i18n="learnMore">Learn More</span></span><span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </article>
 </div>
@@ -531,7 +537,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 
 </ul>
 </div>
-<a href="#contact" class="btn-a block pc-cta" style="margin-top: auto"><span><span data-i18n="heroCta">Get Your Free Estimate</span></span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a href="free-estimate/" class="btn-a block pc-cta" style="margin-top: auto"><span><span data-i18n="heroCta">Get Your Free Estimate</span></span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </article>
 
@@ -553,7 +559,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 
 </ul>
 </div>
-<a href="#contact" class="btn-a block pc-cta" style="margin-top: auto"><span><span data-i18n="heroCta">Get Your Free Estimate</span></span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a href="free-estimate/" class="btn-a block pc-cta" style="margin-top: auto"><span><span data-i18n="heroCta">Get Your Free Estimate</span></span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </article>
 
@@ -575,7 +581,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 
 </ul>
 </div>
-<a href="#contact" class="btn-a block pc-cta" style="margin-top: auto"><span><span data-i18n="heroCta">Get Your Free Estimate</span></span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a href="free-estimate/" class="btn-a block pc-cta" style="margin-top: auto"><span><span data-i18n="heroCta">Get Your Free Estimate</span></span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </article>
 
@@ -747,7 +753,7 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 <div class="faq-still">
 <h3><span data-i18n="faqStillT">Still Have Questions?</span></h3>
 <p><span data-i18n="faqStillD">Not sure where to start? Talk with our team about your property, your ideas or your budget — in English or Spanish. Your estimate is always free.</span></p>
-<a href="#contact" class="btn-a"><span><span data-i18n="heroCta">Get Your Free Estimate</span></span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<a href="free-estimate/" class="btn-a"><span><span data-i18n="heroCta">Get Your Free Estimate</span></span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
 </div>
 </div>
 <div class="faq-list">
@@ -804,26 +810,13 @@ footer .wrap > div:last-child{flex-direction:column;align-items:center;text-alig
 <p class="hab" style="margin: 0; display: inline-flex; align-self: flex-start; padding: 8px 14px; border-radius: 999px; background: #ffffff; color: #0f2443; font-size: 14px; font-weight: 600">Hablamos Español</p>
 </div>
 </div>
-<div class="card form-card">
-<div class="lc-form">
-<iframe
-    src="https://api.leadconnectorhq.com/widget/form/5VP4iZXXMYUB30tK0H8z"
-    style="width:100%;height:672px;border:none;border-radius:8px"
-    id="inline-5VP4iZXXMYUB30tK0H8z"
-    data-layout="{'id':'INLINE'}"
-    data-trigger-type="alwaysShow"
-    data-trigger-value=""
-    data-activation-type="alwaysActivated"
-    data-activation-value=""
-    data-deactivation-type="neverDeactivate"
-    data-deactivation-value=""
-    data-form-name="JBL "
-    data-height="672"
-    data-layout-iframe-id="inline-5VP4iZXXMYUB30tK0H8z"
-    data-form-id="5VP4iZXXMYUB30tK0H8z"
-    data-cookie-consent="true"
-    data-cookie-consent-provider="auto"
-    title="JBL "></iframe>
+<div class="card est-card">
+<div class="est-cta">
+<span class="est-ico" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v13H7l-3 3z"></path><path d="M8 9h8M8 13h5"></path></svg></span>
+<h3 data-i18n="formCardTitle">Request it online</h3>
+<p data-i18n="formCardText">Prefer a form? Send us your project details and we'll get back to you with your free estimate.</p>
+<a href="free-estimate/" class="btn-a block"><span data-i18n="formCardBtn">Open the Estimate Form</span><span class="arr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg></span></a>
+<p class="est-note" data-i18n="form.note">Free, no commitment.</p>
 </div>
 </div>
 </div>
@@ -946,6 +939,9 @@ var JLB_T = {
     ],
     ctaTitle: { a: "Get Your", b: "Free Estimate" },
     ctaSub: "Fill out the form or call us today.",
+    formCardTitle: "Request it online",
+    formCardText: "Prefer a form? Send us your project details and we’ll get back to you with your free estimate.",
+    formCardBtn: "Open the Estimate Form",
     call: "Call",
     text: "Send SMS",
     form: {
@@ -1036,6 +1032,9 @@ var JLB_T = {
     ],
     ctaTitle: { a: "Obtén tu", b: "Presupuesto Gratis" },
     ctaSub: "Llena el formulario o llámanos hoy.",
+    formCardTitle: "Solicítalo en línea",
+    formCardText: "¿Prefieres un formulario? Envíanos los detalles de tu proyecto y te responderemos con tu presupuesto gratis.",
+    formCardBtn: "Abrir el Formulario",
     call: "Llamar",
     text: "Enviar SMS",
     form: {
@@ -1185,6 +1184,5 @@ var JLB_PHONES = {
   }, reduce ? 300 : 3000);
 })();
 </script>
-<script src="https://link.msgsndr.com/js/form_embed.js"></script>
 </body>
 </html>
