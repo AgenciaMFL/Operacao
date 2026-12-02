@@ -66,6 +66,7 @@ class MFL_PW_Uniplus_API {
 				'filial'    => '',
 				'lote'      => 30,
 				'sku_teste' => '15685', // BLOCO APARAS.
+				'forcar_v4' => 1,       // falar com o Uniplus sempre por IPv4 (whitelist costuma ser v4).
 			)
 		);
 	}
@@ -127,6 +128,41 @@ class MFL_PW_Uniplus_API {
 	 *
 	 * @return string|WP_Error
 	 */
+	/**
+	 * Chamada ao Uniplus respeitando "Forçar IPv4": se ligado, o site sai sempre pelo
+	 * IPv4 (que é o endereço que o TI costuma liberar na whitelist do ERP).
+	 */
+	private static function req( $method, $url, array $args ) {
+		if ( empty( self::config()['forcar_v4'] ) ) {
+			return 'post' === $method ? wp_remote_post( $url, $args ) : wp_remote_get( $url, $args );
+		}
+		return 'post' === $method ? self::http_ipv4_post( $url, $args ) : self::http_ipv4( $url, $args );
+	}
+
+	private static function http_ipv4( $url, array $args ) {
+		return self::com_ipv4( fn() => wp_remote_get( $url, $args ) );
+	}
+
+	private static function http_ipv4_post( $url, array $args ) {
+		return self::com_ipv4( fn() => wp_remote_post( $url, $args ) );
+	}
+
+	/** Força CURLOPT_IPRESOLVE = V4 só durante a requisição passada. */
+	private static function com_ipv4( callable $fn ) {
+		if ( ! defined( 'CURL_IPRESOLVE_V4' ) ) {
+			return $fn(); // sem extensão curl: não dá para forçar; segue normal.
+		}
+		$cb = function ( $handle ) {
+			curl_setopt( $handle, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4 );
+		};
+		add_action( 'http_api_curl', $cb );
+		try {
+			return $fn();
+		} finally {
+			remove_action( 'http_api_curl', $cb );
+		}
+	}
+
 	private static function servidor() {
 		$c = self::config();
 		if ( '' !== $c['servidor'] ) {
@@ -192,7 +228,8 @@ class MFL_PW_Uniplus_API {
 		if ( is_wp_error( $base ) ) {
 			return $base;
 		}
-		$r = wp_remote_post(
+		$r = self::req(
+			'post',
 			$base . '/oauth/token',
 			array(
 				'timeout' => 15,
@@ -233,7 +270,8 @@ class MFL_PW_Uniplus_API {
 			if ( is_wp_error( $token ) ) {
 				return $token;
 			}
-			$r = wp_remote_get(
+			$r = self::req(
+				'get',
 				$url,
 				array(
 					'timeout' => 10,
@@ -558,25 +596,55 @@ class MFL_PW_Uniplus_API {
 	/* IP de saída                                                         */
 	/* ------------------------------------------------------------------ */
 
-	/** IP público pelo qual o servidor do site sai para a internet (o que o Uniplus vê). */
+	/**
+	 * IP público pelo qual o servidor do site sai para a internet (o que o Uniplus vê).
+	 *
+	 * Separa IPv4 e IPv6 (o mesmo servidor costuma ter os dois) e descobre qual família
+	 * o servidor usa por padrão. Só considera "mais de um IP de saída" se houver dois
+	 * endereços diferentes da MESMA família (sinal de balanceamento), nunca v4 vs v6.
+	 *
+	 * @return array ['v4'=>string[], 'v6'=>string[], 'padrao'=>string, 'padrao_fam'=>'v4'|'v6'|'']
+	 */
 	private static function ip_saida() {
-		$fontes = array(
-			'https://api.ipify.org'      => 'ipify',
-			'https://ifconfig.me/ip'     => 'ifconfig.me',
-			'https://icanhazip.com'      => 'icanhazip',
+		$grupos = array(
+			'v4'     => array( 'https://ipv4.icanhazip.com', 'https://api.ipify.org' ),
+			'v6'     => array( 'https://ipv6.icanhazip.com', 'https://api6.ipify.org' ),
+			'padrao' => array( 'https://icanhazip.com', 'https://ifconfig.me/ip' ),
 		);
-		$vistos = array();
-		foreach ( $fontes as $url => $nome ) {
-			$r = wp_remote_get( $url, array( 'timeout' => 8, 'user-agent' => 'curl/8' ) );
-			if ( is_wp_error( $r ) ) {
-				continue;
-			}
-			$ip = trim( (string) wp_remote_retrieve_body( $r ) );
-			if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
-				$vistos[ $nome ] = $ip;
+		$res = array( 'v4' => array(), 'v6' => array(), 'padrao' => '', 'padrao_fam' => '' );
+		foreach ( $grupos as $fam => $urls ) {
+			foreach ( $urls as $url ) {
+				$forca_v4 = ( 'v4' === $fam );
+				$r = $forca_v4
+					? self::http_ipv4( $url, array( 'timeout' => 8, 'user-agent' => 'curl/8' ) )
+					: wp_remote_get( $url, array( 'timeout' => 8, 'user-agent' => 'curl/8' ) );
+				if ( is_wp_error( $r ) ) {
+					continue;
+				}
+				$ip = trim( (string) wp_remote_retrieve_body( $r ) );
+				if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+					continue;
+				}
+				$ip_fam = filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ? 'v6' : 'v4';
+				if ( 'padrao' === $fam ) {
+					$res['padrao']     = $ip;
+					$res['padrao_fam'] = $ip_fam;
+				} elseif ( $ip_fam === $fam && ! in_array( $ip, $res[ $fam ], true ) ) {
+					$res[ $fam ][] = $ip;
+				}
+				break; // uma fonte por grupo basta.
 			}
 		}
-		return $vistos;
+		// Completa v4/v6 com o que o "padrão" revelou, se ainda não visto.
+		if ( '' !== $res['padrao'] && $res['padrao_fam'] && ! in_array( $res['padrao'], $res[ $res['padrao_fam'] ], true ) ) {
+			$res[ $res['padrao_fam'] ][] = $res['padrao'];
+		}
+		return $res;
+	}
+
+	/** Verdade se houver dois IPs diferentes da mesma família (possível balanceamento). */
+	private static function multiplos_ips( array $ips ) {
+		return count( $ips['v4'] ) > 1 || count( $ips['v6'] ) > 1;
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -605,6 +673,7 @@ class MFL_PW_Uniplus_API {
 			$c['filial']    = sanitize_text_field( wp_unslash( $_POST['filial'] ?? '' ) );
 			$c['lote']      = max( 1, min( 200, absint( $_POST['lote'] ?? 30 ) ) );
 			$c['sku_teste'] = sanitize_text_field( wp_unslash( $_POST['sku_teste'] ?? '' ) );
+			$c['forcar_v4'] = empty( $_POST['forcar_v4'] ) ? 0 : 1;
 
 			// Segredos: campo vazio mantém o que está salvo.
 			$chave  = trim( (string) wp_unslash( $_POST['chave'] ?? '' ) );
@@ -648,7 +717,7 @@ class MFL_PW_Uniplus_API {
 		} elseif ( 'ip' === $acao ) {
 			$ips = self::ip_saida();
 			update_option( 'mfl_pw_uniplus_api_ip', array( 't' => time(), 'ips' => $ips ), false );
-			$msg = $ips ? 'IP de saída verificado.' : 'Não foi possível descobrir o IP de saída.';
+			$msg = ( $ips['v4'] || $ips['v6'] ) ? 'IP de saída verificado.' : 'Não foi possível descobrir o IP de saída.';
 		} elseif ( 'limpar' === $acao ) {
 			delete_option( self::OPTION_LOG );
 			delete_option( self::OPTION_STATE );
@@ -701,17 +770,39 @@ class MFL_PW_Uniplus_API {
 			<?php endif; ?>
 
 			<h2>1. IP de saída do site</h2>
-			<p>A API do Uniplus só aceita chamadas de IP liberado. Este é o IP pelo qual <em>este servidor</em> sai para a internet: é ele que o TI deve liberar.</p>
-			<?php if ( ! empty( $ipinfo['ips'] ) ) : ?>
-				<p>
-					<?php foreach ( $ipinfo['ips'] as $fonte => $ip ) : ?>
-						<code style="font-size:15px"><?php echo esc_html( $ip ); ?></code> <small>(<?php echo esc_html( $fonte ); ?>)</small>&nbsp;&nbsp;
-					<?php endforeach; ?>
-					<br><small>Verificado em <?php echo esc_html( wp_date( 'd/m/Y H:i', $ipinfo['t'] ) ); ?>.
-					<?php if ( count( array_unique( $ipinfo['ips'] ) ) > 1 ) : ?>
-						<strong style="color:#b32d2e">Os serviços viram IPs diferentes: o servidor tem mais de um IP de saída. Passe todos ao TI.</strong>
-					<?php endif; ?></small>
-				</p>
+			<p>A API do Uniplus só aceita chamadas de IP liberado. Este é o IP pelo qual <em>este servidor</em> sai para a internet: é ele que o TI deve liberar.
+				Com <strong>Forçar IPv4</strong> ligado (padrão), o site fala com o Uniplus sempre pelo <strong>IPv4</strong> — então é esse o endereço a liberar.</p>
+			<?php
+			$ips = ! empty( $ipinfo['ips'] ) && is_array( $ipinfo['ips'] ) ? $ipinfo['ips'] : null;
+			if ( $ips ) :
+				$v4 = $ips['v4'] ?? array();
+				$v6 = $ips['v6'] ?? array();
+				?>
+				<table class="widefat striped" style="max-width:720px">
+					<tbody>
+						<tr>
+							<th style="width:160px">IPv4 <small>(liberar este)</small></th>
+							<td><?php echo $v4 ? '<code style="font-size:15px">' . esc_html( implode( '</code>, <code>', $v4 ) ) . '</code>' : '<em>não detectado</em>'; ?></td>
+						</tr>
+						<tr>
+							<th>IPv6</th>
+							<td><?php echo $v6 ? '<code>' . esc_html( implode( '</code>, <code>', $v6 ) ) . '</code> <small>(só precisa liberar se desligar o "Forçar IPv4")</small>' : '<em>não detectado</em>'; ?></td>
+						</tr>
+						<?php if ( ! empty( $ipinfo['ips']['padrao'] ) ) : ?>
+							<tr>
+								<th>Família padrão</th>
+								<td><?php echo 'v6' === ( $ips['padrao_fam'] ?? '' ) ? 'IPv6' : 'IPv4'; ?>
+									<small>(a que o servidor usaria sem forçar)</small></td>
+							</tr>
+						<?php endif; ?>
+					</tbody>
+				</table>
+				<p><small>Verificado em <?php echo esc_html( wp_date( 'd/m/Y H:i', $ipinfo['t'] ) ); ?>.
+					<?php if ( self::multiplos_ips( $ips ) ) : ?>
+						<strong style="color:#b32d2e">Atenção: há mais de um IP da mesma família — o servidor tem mais de um IP de saída (comum em plano compartilhado). Passe todos ao TI e confirme com a Hostinger se o IP é fixo.</strong>
+					<?php elseif ( $v4 ) : ?>
+						Confirme com a Hostinger que esse IPv4 é <strong>fixo</strong> (plano compartilhado pode trocar o IP e quebrar a liberação).
+					<?php endif; ?></small></p>
 			<?php endif; ?>
 			<?php self::botao( 'ip', 'Verificar IP de saída' ); ?>
 
@@ -761,6 +852,12 @@ class MFL_PW_Uniplus_API {
 						<th scope="row"><label for="mfl-lote">Produtos por passada</label></th>
 						<td><input type="number" min="1" max="200" name="lote" id="mfl-lote" class="small-text" value="<?php echo (int) $c['lote']; ?>">
 							<p class="description">Em rodízio; cada passada também para em <?php echo (int) self::ORCAMENTO_SEG; ?> s.</p></td>
+					</tr>
+					<tr>
+						<th scope="row">Forçar IPv4</th>
+						<td><label><input type="checkbox" name="forcar_v4" value="1" <?php checked( ! empty( $c['forcar_v4'] ) ); ?>>
+							Falar com o Uniplus sempre pelo IPv4</label>
+							<p class="description">Recomendado ligado: garante que o Uniplus veja o IPv4 liberado. Desligue só se o TI liberar o IPv6.</p></td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="mfl-sku">Código para teste</label></th>
