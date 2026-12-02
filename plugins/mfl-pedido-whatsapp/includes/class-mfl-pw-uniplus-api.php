@@ -644,7 +644,9 @@ class MFL_PW_Uniplus_API {
 
 	/** Verdade se houver dois IPs diferentes da mesma família (possível balanceamento). */
 	private static function multiplos_ips( array $ips ) {
-		return count( $ips['v4'] ) > 1 || count( $ips['v6'] ) > 1;
+		$v4 = isset( $ips['v4'] ) && is_array( $ips['v4'] ) ? $ips['v4'] : array();
+		$v6 = isset( $ips['v6'] ) && is_array( $ips['v6'] ) ? $ips['v6'] : array();
+		return count( $v4 ) > 1 || count( $v6 ) > 1;
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -774,9 +776,13 @@ class MFL_PW_Uniplus_API {
 				Com <strong>Forçar IPv4</strong> ligado (padrão), o site fala com o Uniplus sempre pelo <strong>IPv4</strong> — então é esse o endereço a liberar.</p>
 			<?php
 			$ips = ! empty( $ipinfo['ips'] ) && is_array( $ipinfo['ips'] ) ? $ipinfo['ips'] : null;
+			// Ignora o formato antigo (0.8.0) que não tinha v4/v6.
+			if ( $ips && ! isset( $ips['v4'] ) && ! isset( $ips['v6'] ) ) {
+				$ips = null;
+			}
 			if ( $ips ) :
-				$v4 = $ips['v4'] ?? array();
-				$v6 = $ips['v6'] ?? array();
+				$v4 = isset( $ips['v4'] ) && is_array( $ips['v4'] ) ? $ips['v4'] : array();
+				$v6 = isset( $ips['v6'] ) && is_array( $ips['v6'] ) ? $ips['v6'] : array();
 				?>
 				<table class="widefat striped" style="max-width:720px">
 					<tbody>
