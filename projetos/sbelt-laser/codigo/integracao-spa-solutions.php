@@ -4,6 +4,7 @@
  * A versão que roda está no WordPress (Code Snippets). Senha da Spa, tokens
  * pit- do GHL e chave do /debug foram trocados por COLE_AQUI_*.
  * Não colar este arquivo em produção sem preencher esses valores.
+ * v6.4 (03/12/2026): agendamento acha o lead do formulário pelo contato do GHL e pelo telefone sem 55 (não duplica mais na Pátio).
  * v6.3 (16/11/2026): tag da área escolhida no formulário ("axila" ou "buço") no contato do GHL.
  * v6.2 (16/11/2026): tira a tag de lead novo no GHL de quem já existia na base da Spa (lead ou cliente).
  * v6.1 (11/11/2026): data do GHL em português ("quarta-feira, 11 de novembro de 2026 às 09:15").
@@ -273,24 +274,38 @@ function spa_resolver_franquia_da_requisicao($dados) {
  * diferentes com redirect entre elas - o navegador não guarda mais nada em
  * memória depois do redirect, então usamos o telefone como elo entre as duas.
  */
-function spa_salvar_mapeamento_lead($telefone, $leadId, $franquiaId = null) {
+function spa_salvar_mapeamento_lead($telefone, $leadId, $franquiaId = null, $contactId = '') {
     // v6: chave por unidade - antes era só pelo telefone, e quem já era lead em
-    // outra unidade (ou num lead apagado na Spa) só "atualizava" o lead antigo
+    // outra unidade (ou num lead apagado na Spa) só "atualizava" o lead antigo.
+    // v6.4: telefone sem 55 na chave - na Pátio o formulário manda "+5521..." e o
+    // agendamento "21...", e o agendamento não achava o lead e criava outro.
     $chave = $franquiaId
-        ? 'spa_lead_' . (int) $franquiaId . '_' . spa_normalizar_telefone($telefone)
+        ? 'spa_lead_' . (int) $franquiaId . '_' . spa_telefone_sem_pais($telefone)
         : 'spa_lead_' . spa_normalizar_telefone($telefone);
     set_transient($chave, $leadId, 90 * DAY_IN_SECONDS); // janela de deduplicação: 90 dias
+    if ($franquiaId && $contactId) {
+        set_transient('spa_lead_ct_' . (int) $franquiaId . '_' . $contactId, $leadId, 90 * DAY_IN_SECONDS);
+    }
 }
 
 /**
  * Recupera o leadId da Spa Solutions a partir do telefone (na unidade, e
  * depois na chave antiga, sem unidade - essa sempre é conferida na Spa antes de usar).
  */
-function spa_buscar_leadid_por_telefone($telefone, $franquiaId = null) {
+function spa_buscar_leadid_por_telefone($telefone, $franquiaId = null, $contactId = '') {
     $tel = spa_normalizar_telefone($telefone);
     if ($franquiaId) {
-        $valor = get_transient('spa_lead_' . (int) $franquiaId . '_' . $tel);
-        if ($valor) return (int) $valor;
+        // 1º pelo contato do GHL (o mesmo no formulário e no agendamento)
+        if ($contactId) {
+            $valor = get_transient('spa_lead_ct_' . (int) $franquiaId . '_' . $contactId);
+            if ($valor) return (int) $valor;
+        }
+        // depois pelo telefone: sem 55 (v6.4), com 55 e como veio (chaves antigas)
+        $semPais = spa_telefone_sem_pais($telefone);
+        foreach (array_unique([$semPais, '55' . $semPais, $tel]) as $variacao) {
+            $valor = get_transient('spa_lead_' . (int) $franquiaId . '_' . $variacao);
+            if ($valor) return (int) $valor;
+        }
     }
     $valor = get_transient('spa_lead_' . $tel);
     return $valor ? (int) $valor : null;
@@ -1047,7 +1062,7 @@ function leads_v1_ghl_lead_callback($request) {
 
     // Verifica se já existe um lead pra esse telefone (evita duplicar cadastro
     // caso a mesma pessoa preencha o formulário mais de uma vez)
-    $leadIdExistente = spa_buscar_leadid_por_telefone($telefone, $franquiaId);
+    $leadIdExistente = spa_buscar_leadid_por_telefone($telefone, $franquiaId, sanitize_text_field($dados['contact_id'] ?? ''));
     $acao = 'criado';
     if ($leadIdExistente && !spa_lead_valido_na_unidade($leadIdExistente, $franquiaId)) {
         $acao = 'criado (lead antigo ' . $leadIdExistente . ' não existe na Spa ou é de outra unidade)';
@@ -1100,7 +1115,7 @@ function leads_v1_ghl_lead_callback($request) {
 
     // guarda a relação telefone -> leadId pra usar depois, no agendamento
     if ($leadId) {
-        spa_salvar_mapeamento_lead($telefone, $leadId, $franquiaId);
+        spa_salvar_mapeamento_lead($telefone, $leadId, $franquiaId, sanitize_text_field($dados['contact_id'] ?? ''));
 
         // escreve de volta no contato do GHL, pra aparecer mesmo se a pessoa
         // não chegar a agendar (é aqui que resolve o caso "só preencheu o form")
@@ -1244,7 +1259,7 @@ function leads_v1_ghl_agendamento_callback($request) {
         $dataHoraFim = date('Y-m-d H:i:s', $inicio + 15 * 60);
     }
 
-    $leadId = spa_buscar_leadid_por_telefone($telefone, $franquiaId);
+    $leadId = spa_buscar_leadid_por_telefone($telefone, $franquiaId, sanitize_text_field($contactIdFalha));
     if ($leadId && !spa_lead_valido_na_unidade($leadId, $franquiaId)) {
         $leadId = null; // lead do cache sumiu da Spa ou é de outra unidade: cadastra de novo abaixo
     }
@@ -1268,7 +1283,7 @@ function leads_v1_ghl_agendamento_callback($request) {
             spa_registrar_falha('ghl-agendamento', ['franquiaId' => $franquiaId, 'contact_id' => $contactIdFalha, 'erro' => 'cadastro de emergência do lead falhou', 'detalhe' => $resultadoCadastro]);
             return new WP_REST_Response(['erro' => 'Não foi possível localizar nem cadastrar o lead pra agendar', 'detalhe' => $resultadoCadastro], 502);
         }
-        spa_salvar_mapeamento_lead($telefone, $leadId, $franquiaId);
+        spa_salvar_mapeamento_lead($telefone, $leadId, $franquiaId, sanitize_text_field($contactIdFalha));
     }
 
     $resultado = spa_agendar($leadId, $franquiaId, $dataHoraInicio, $dataHoraFim);

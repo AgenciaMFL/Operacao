@@ -468,3 +468,8 @@ com workflow), ou export manual da Spa → import no GHL com tag. Aguardando dec
   do `GET /api/Lead/{id}` é numérico; mapeado na Pátio pela avaliação: 6 = Agendado, 3 = Confirmado, 10 = Faltou;
   4/5 misturam Realizado/Em Andamento/Comparecido. A API não lista leads por status/unidade — varrer ids expõe leads
   de outras franquias (não fazer); partir sempre de fontes da unidade (avaliações da franquia, cache do site, GHL).
+- **03/12/2026** — Pátio duplicando lead: o formulário cria o lead N e o agendamento cria o N+1 ("fallback do
+  agendamento"). Causa: o telefone chega em formatos diferentes ("+5521..." no formulário, sem 55 no agendamento), e a
+  chave do cache (`spa_lead_10_<telefone>`) não batia. Imperatriz não afetada. **v6.4**: chave com telefone sem 55,
+  busca também com/sem 55 e, primeiro, pelo **contato do GHL** (`spa_lead_ct_<franquia>_<contact_id>`). 37 testes.
+  Levantados 159 leads duplicados da Pátio (avaliações de 10/11 a 11/12; 140 com o original identificado) para limpeza.

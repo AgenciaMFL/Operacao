@@ -93,7 +93,7 @@ $FILA = [['code'=>200,'body'=>'{"id":300,"franquiaId":9}','headers'=>[]], // lea
          ['code'=>200,'body'=>'{}','headers'=>[]]];                      // escrita no GHL
 $r = leads_v1_ghl_lead_callback(new WP_REST_Request(json_encode($lead)));
 ok('lead de outra unidade: cria novo (901) com POST', $r->get_status() === 200 && ($r->get_data()['leadId'] ?? null) === 901 && str_ends_with($CHAMADAS[1][0], '/api/Lead') && ($CHAMADAS[1][1]['method'] ?? 'POST') === 'POST');
-ok('cache novo gravado por unidade', ($T['spa_lead_10_5521999990001'] ?? null) === 901);
+ok('cache novo gravado por unidade (telefone sem 55)', ($T['spa_lead_10_21999990001'] ?? null) === 901 && ($T['spa_lead_ct_10_C1'] ?? null) === 901);
 ok('envio registrado no /debug com a ação', str_starts_with($O['spa_ultimos_envios'][0]['acao'] ?? '', 'criado (lead antigo 300'));
 
 // 8. v6: lead do cache foi apagado na Spa (404) -> cria novo
@@ -179,5 +179,22 @@ $T = ['spa_solutions_token' => str_repeat('t', 40)]; $O = []; $CHAMADAS = [];
 $FILA = [['code'=>201,'body'=>'{"id":962}','headers'=>[]], ['code'=>200,'body'=>'{"id":962}','headers'=>[]], ['code'=>200,'body'=>'{"contact":{"customFields":[]}}','headers'=>[]]];
 leads_v1_ghl_lead_callback(new WP_REST_Request(json_encode($lead)));
 ok('sem área escolhida: não coloca tag', count($tagAdd()) === 0 && ($O['spa_ultimos_envios'][0]['tag_area'] ?? '') === 'sem área');
+
+// 15. v6.4: formulário com "+5521..." e agendamento com "21..." (caso Pátio, dez/2026) -> mesmo lead
+$T = ['spa_solutions_token' => str_repeat('t', 40)]; $O = []; $CHAMADAS = [];
+$FILA = [['code'=>201,'body'=>'{"id":18220}','headers'=>[]], ['code'=>200,'body'=>'{"id":18220,"franquiaId":10}','headers'=>[]], ['code'=>200,'body'=>'{"contact":{"customFields":[]}}','headers'=>[]]];
+leads_v1_ghl_lead_callback(new WP_REST_Request(json_encode($lead))); // telefone +5521999990001, contato C1
+$ag = ['contact_id'=>'C1','location'=>['id'=>'E0WCDN9MyksqIgQyNX70'],
+       'customData'=>['franquiaId'=>'10','nome'=>'Maria','telefone'=>'(21) 99999-0001','dataHoraInicio'=>'2026-12-11T11:00:00-03:00']];
+$CHAMADAS = [];
+$FILA = [['code'=>200,'body'=>'{"id":18220,"franquiaId":10}','headers'=>[]], ['code'=>201,'body'=>'{}','headers'=>[]], ['code'=>200,'body'=>'{}','headers'=>[]]];
+$r = leads_v1_ghl_agendamento_callback(new WP_REST_Request(json_encode($ag)));
+$cad = array_filter($CHAMADAS, fn($c) => str_ends_with($c[0], '/api/Lead') && !isset($c[1]['method']));
+ok('agendamento usa o lead do formulário (18220), sem cadastrar outro', $r->get_status() === 200 && ($r->get_data()['leadId'] ?? null) === 18220 && count($cad) === 0);
+// mesmo contato, telefone diferente: acha pelo contact_id
+$ag2 = $ag; $ag2['customData']['telefone'] = '+55 21 98888-7777';
+$CHAMADAS = []; $FILA = [['code'=>200,'body'=>'{"id":18220,"franquiaId":10}','headers'=>[]], ['code'=>201,'body'=>'{}','headers'=>[]], ['code'=>200,'body'=>'{}','headers'=>[]]];
+$r = leads_v1_ghl_agendamento_callback(new WP_REST_Request(json_encode($ag2)));
+ok('mesmo contato do GHL com outro telefone: acha pelo contato', ($r->get_data()['leadId'] ?? null) === 18220);
 
 exit(empty($falhou) ? 0 : 1);
