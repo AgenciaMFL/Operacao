@@ -473,3 +473,5 @@ com workflow), ou export manual da Spa → import no GHL com tag. Aguardando dec
   chave do cache (`spa_lead_10_<telefone>`) não batia. Imperatriz não afetada. **v6.4**: chave com telefone sem 55,
   busca também com/sem 55 e, primeiro, pelo **contato do GHL** (`spa_lead_ct_<franquia>_<contact_id>`). 37 testes.
   Levantados 159 leads duplicados da Pátio (avaliações de 10/11 a 11/12; 140 com o original identificado) para limpeza.
+- **04/12/2026** — v6.4 confirmada em produção: 4 agendamentos reais da Pátio (thays, Antonilda, Alvaro, Danielly)
+  usaram o mesmo lead do formulário; nenhuma falha nova.
