@@ -14,7 +14,6 @@ function criarBriefingPaginaDeVendas() {
     'Este briefing é a base da sua página de vendas. Quanto mais detalhes, melhor será a copy.\n' +
     'Capriche principalmente na promessa: ela vira o título (headline) da página.'
   );
-  form.setCollectEmail(true);
   form.setAllowResponseEdits(true);
   form.setConfirmationMessage(
     'Obrigado! Recebemos seu briefing. Nossa equipe vai analisar e entrar em contato caso precise de algo a mais.'
