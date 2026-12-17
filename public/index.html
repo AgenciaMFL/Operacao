@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="pt-BR" class="carregando-trava">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agrosementes · Compra, venda e exportação de grãos e sementes</title>
+<meta name="description" content="Compra, venda e exportação de grãos e sementes — de Sinop (MT) para o Brasil, a Argentina e o Paraguai. Fale com a mesa de negócios.">
+<link rel="canonical" href="https://agrosementes.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Agrosementes">
+<meta property="og:title" content="Agrosementes · Compra, venda e exportação de grãos e sementes">
+<meta property="og:description" content="Compra, venda e exportação de grãos e sementes — de Sinop (MT) para o Brasil, a Argentina e o Paraguai.">
+<meta property="og:url" content="https://agrosementes.netlify.app/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/favicon-180.png" sizes="180x180">
+<link rel="preload" href="fontes/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/inter-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/inter-display-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/inter-display-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<!-- efeitos: as bibliotecas (GSAP + ScrollTrigger + Lenis), num arquivo só e dentro do site, antes do script.js -->
+<script data-atrasar data-src="js/bibliotecas.js"></script>
+<script data-atrasar data-src="dados/negociacoes.js"></script>
+<script data-atrasar data-src="script.js"></script>
+<script>
+/* ===== carregador dos scripts ===== */
+(() => {
+  const html = document.documentElement;
+  if (!document.querySelector('script[data-atrasar][data-src$="script.js"]')) html.classList.add('js');
+  const INTERACOES = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'mousemove'];
+  let pronto = false;
+  const pendentes = [];
+  const carregar = () => {
+    INTERACOES.forEach((ev) => removeEventListener(ev, carregar, { passive: true }));
+    if (window.CriativiaAtrasado) return;
+    window.CriativiaAtrasado = true;
+    window.CriativiaInteracao = performance.now();
+    const fila = [...document.querySelectorAll('script[data-atrasar]')];
+    const proximo = () => {
+      const original = fila.shift();
+      if (!original) {
+        pronto = true;
+        pendentes.splice(0).forEach((el) => (el.tagName === 'FORM' ? el.requestSubmit() : el.click()));
+        return;
+      }
+      const novo = document.createElement('script');
+      novo.setAttribute('data-depois', '');
+      if (original.dataset.src) {
+        novo.src = original.dataset.src;
+        novo.onload = novo.onerror = proximo;
+        original.after(novo);
+      } else {
+        novo.textContent = original.textContent;
+        original.after(novo);
+        proximo();
+      }
+    };
+    proximo();
+  };
+  INTERACOES.forEach((ev) => addEventListener(ev, carregar, { passive: true }));
+  const segurar = (ev) => {
+    if (pronto) return;
+    const alvo = ev.type === 'submit' ? ev.target : ev.target.closest && ev.target.closest('[data-evento]');
+    if (!alvo) return;
+    ev.preventDefault();
+    if (!pendentes.includes(alvo)) pendentes.push(alvo);
+    carregar();
+  };
+  addEventListener('click', segurar, true);
+  addEventListener('submit', segurar, true);
+})();
+/* ===== fim do carregador dos scripts ===== */
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Agrosementes",
+  "url": "https://agrosementes.netlify.app/",
+  "logo": "https://agrosementes.netlify.app/img/logo.svg",
+  "description": "Compra, venda e exportação de grãos e sementes desde 2000.",
+  "foundingDate": "2000",
+  "telephone": "+556699915742",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Av. Magda de Cássia Pissinatti, 1312",
+    "addressLocality": "Sinop",
+    "addressRegion": "MT",
+    "addressCountry": "BR"
+  },
+  "areaServed": ["BR", "AR", "PY"]
+}
+</script>
+</head>
+<body>
+<!-- efeito: tela-de-carregamento -->
+<div class="carregando" aria-hidden="true">
+  <span class="carregando__marca"><img src="img/logo.svg" width="190" height="47" alt=""></span>
+  <span class="carregando__barra"><i></i></span>
+  <span class="carregando__numero"></span>
+</div>
+<script>/* a unica linha de script que nao espera a primeira interacao: ela solta a
+   rolagem quando a capa termina de sair. Sem ela a pagina rolaria por tras da capa. */
+(function(){var t=matchMedia('(prefers-reduced-motion: reduce)').matches?10:2850;
+setTimeout(function(){document.documentElement.classList.remove('carregando-trava');},t);})();</script>
+<!-- fim do efeito: tela-de-carregamento -->
+
+<!-- ===== seção: menu ===== -->
+<nav class="menu" data-menu aria-label="Navegação principal">
+  <a class="menu__marca" href="#hero" aria-label="Agrosementes, página inicial">
+    <img src="img/logo.svg" width="110" height="27" alt="Agrosementes">
+  </a>
+  <div class="menu__painel" id="menu-painel">
+    <div class="menu__links">
+      <a href="#cotacoes">Mercado</a>
+      <a href="#empresa">Empresa</a>
+      <a href="#produtos">Produtos</a>
+      <a href="#rede">Rede</a>
+      <a href="#canal">Canal Agro</a>
+    </div>
+    <div class="menu__cta">
+      <!-- efeito: troca-de-idioma -->
+      <!-- as bandeiras ficam num <symbol> cada e so aparecem na lista aberta: no botao fica
+           o globo com a sigla, que ja diz o idioma sem competir com o resto do menu -->
+      <svg class="bandeiras-svg" aria-hidden="true" focusable="false"><defs>
+        <symbol id="bandeira-pt" viewBox="0 0 28 20">
+          <rect width="28" height="20" rx="3" fill="#009B3A"/>
+          <path d="M14 2.6 25.1 10 14 17.4 2.9 10z" fill="#FEDF00"/>
+          <circle cx="14" cy="10" r="4.1" fill="#002776"/>
+          <path d="M9.95 8.9a8.2 8.2 0 0 1 8.1 2.05 4.1 4.1 0 0 1-8.1-2.05z" fill="#fff"/>
+        </symbol>
+        <symbol id="bandeira-en" viewBox="0 0 28 20">
+          <rect width="28" height="20" rx="3" fill="#F0F0F0"/>
+          <path d="M0 2.6h28v2.6H0zM0 7.7h28v2.6H0zM0 12.9h28v2.6H0zM0 18h28v2H0z" fill="#D80027"/>
+          <path d="M0 3a3 3 0 0 1 3-3h11v10.8H0z" fill="#2E52B2"/>
+          <path d="m4 2 .5 1.4H6l-1.2.9.5 1.4L4 4.8l-1.3.9.5-1.4-1.2-.9h1.5zm6 0 .5 1.4H12l-1.2.9.5 1.4L10 4.8l-1.3.9.5-1.4-1.2-.9h1.5zM7 6l.5 1.4H9l-1.2.9.5 1.4L7 8.8l-1.3.9.5-1.4-1.2-.9h1.5z" fill="#F0F0F0"/>
+        </symbol>
+      </defs></svg>
+      <div class="menu__idioma" data-idioma>
+        <button class="menu__idioma-botao" type="button" data-idioma-botao aria-expanded="false" aria-haspopup="true" aria-label="Idioma do site: Português">
+          <svg class="menu__idioma-globo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.6 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3z"/></svg>
+          <span data-idioma-sigla>PT</span>
+          <svg class="menu__idioma-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <ul class="menu__idioma-lista" data-idioma-lista role="menu" aria-label="Escolha o idioma">
+          <li role="none"><button type="button" role="menuitem" data-lang="pt" aria-current="true">
+            <svg class="bandeira" viewBox="0 0 28 20" aria-hidden="true"><use href="#bandeira-pt"></use></svg>
+            <span>Português</span><b>PT</b></button></li>
+          <li role="none"><button type="button" role="menuitem" data-lang="en" aria-current="false">
+            <svg class="bandeira" viewBox="0 0 28 20" aria-hidden="true"><use href="#bandeira-en"></use></svg>
+            <span>English</span><b>EN</b></button></li>
+        </ul>
+      </div>
+      <a class="btn btn-principal btn-acre" href="#" data-evento="destino" data-origem="menu">Fale com a mesa
+        <span class="btn-acre__badge" aria-hidden="true">
+          <svg class="btn-acre__seta btn-acre__seta--1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg>
+          <svg class="btn-acre__seta btn-acre__seta--2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg>
+        </span>
+      </a>
+    </div>
+  </div>
+  <button class="menu__burger" type="button" data-menu-burger aria-label="Abrir menu" aria-controls="menu-painel" aria-expanded="false" data-evento="menu" data-origem="menu">☰</button>
+</nav>
+<!-- ===== fim da seção: menu ===== -->
+
+<main>
+
+<!-- ===== seção: hero ===== -->
+<section class="hero" id="hero" data-fundo="escuro">
+  <div class="hero__moldura">
+    <picture class="hero__fundo">
+      <source media="(max-width: 767px)" srcset="img/hero-poster-celular.webp">
+      <img src="img/hero-poster.webp" width="1600" height="900" alt="" fetchpriority="high">
+    </picture>
+    <video class="hero__video" data-hero-video muted loop playsinline preload="none" poster="img/hero-poster.webp" aria-hidden="true">
+      <source data-src="video/hero.webm" data-src-celular="video/hero-celular.webm" type="video/webm">
+    </video>
+
+    <div class="hero__conteudo">
+      <div class="hero__texto">
+        <h1 class="titulo-palavras" aria-label="Plantando um futuro melhor">
+          <span class="palavra" aria-hidden="true"><span style="--i: 0">Plantando</span></span>
+          <span class="palavra" aria-hidden="true"><span style="--i: 1">um</span></span>
+          <br>
+          <span class="palavra" aria-hidden="true"><span style="--i: 2"><em class="enfase">futuro</em></span></span>
+          <span class="palavra" aria-hidden="true"><span style="--i: 3"><em class="enfase">melhor</em></span></span>
+        </h1>
+        <p class="sub" data-entra>Compra, venda e exportação de grãos e sementes —<br class="br-desk">de Sinop (MT) para o Brasil, a Argentina e o Paraguai.</p>
+        <div class="hero__acoes" data-entra>
+          <a class="btn btn-principal btn-acre" href="#" data-evento="destino" data-origem="hero">Fale com a mesa
+            <span class="btn-acre__badge" aria-hidden="true">
+              <svg class="btn-acre__seta btn-acre__seta--1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg>
+              <svg class="btn-acre__seta btn-acre__seta--2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg>
+            </span>
+          </a>
+          <a class="btn btn-fantasma btn-acre" href="#cotacoes">Ver cotações
+            <span class="btn-acre__badge" aria-hidden="true">
+              <svg class="btn-acre__seta btn-acre__seta--1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg>
+              <svg class="btn-acre__seta btn-acre__seta--2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <aside class="hero__painel" data-entra aria-label="Mercado agora">
+        <div class="hero__painel-topo">
+          <span class="hero__painel-titulo"><span class="hero__ponto" aria-hidden="true"></span>Mercado agora</span>
+          <span class="hero__painel-hora">às 10:46</span>
+        </div>
+
+        <div class="hero__tile hero__tile--destaque">
+          <span class="hero__tile-topo">
+            <span class="hero__tile-rotulo">Soja · Chicago</span>
+          </span>
+          <strong class="hero__tile-valor">US$ 12,58</strong>
+          <span class="hero__tile-nota"><span class="hero__tile-delta hero__tile-delta--baixa">▼ -0,32%</span> CBOT jan/27 · US$/bushel</span>
+        </div>
+
+        <div class="hero__tiles">
+          <div class="hero__tile">
+            <span class="hero__tile-rotulo">Dólar comercial</span>
+            <strong class="hero__tile-valor">R$ 5,6887</strong>
+            <span class="hero__tile-nota">USD/BRL</span>
+          </div>
+          <div class="hero__tile">
+            <span class="hero__tile-rotulo">Soja Paranaguá</span>
+            <strong class="hero__tile-valor">R$ 165,44</strong>
+            <span class="hero__tile-nota">Esalq/B3 · R$/saca</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="hero__faixa" aria-label="Cotações ao vivo">
+        <span class="hero__faixa-vivo"><span class="cot-pulso" aria-hidden="true"></span>Ao vivo</span>
+        <div class="hero__fita" data-tv="fita"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ===== fim da seção: hero ===== -->
+
+<!-- As próximas seções entram aqui, na ordem da página, cada uma entre os marcadores dela -->
+
+<!-- ===== seção: cotações ===== -->
+<section id="cotacoes" class="secao cotacoes" aria-labelledby="cotacoes-titulo">
+  <div class="container">
+    <header class="cot-cabecalho" data-entra>
+      <div>
+        <h2 data-titulo id="cotacoes-titulo">Mesa de cotações</h2>
+        <p class="sub">Chicago, B3, físico em Paranaguá e câmbio num só lugar. O gráfico e as cotações atualizam sozinhos enquanto a página fica aberta.</p>
+      </div>
+      <span class="cot-chip"><span class="cot-pulso" aria-hidden="true"></span> Atualizado às <b data-relogio>—</b></span>
+    </header>
+
+    <!-- painel do mercado: numeros grandes + terminal ao vivo -->
+    <div class="cot-tiles" data-cascata data-carrossel-celular>
+      <article class="cot-tile cot-tile--destaque">
+        <header class="cot-tile__topo">
+          <span class="cot-tile__rotulo">Soja &middot; Chicago</span>
+          <a class="cot-tile__seta" href="#cot-grafico" aria-label="Ver o gr&aacute;fico da soja">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg>
+          </a>
+        </header>
+        <strong class="cot-tile__valor">US$ 12,58</strong>
+        <p class="cot-tile__nota"><span class="cot-tag cot-tag--baixa">&#9660; -0,32%</span> CBOT jan/27 &middot; US$/bushel</p>
+      </article>
+      <article class="cot-tile">
+        <header class="cot-tile__topo"><span class="cot-tile__rotulo">D&oacute;lar comercial</span></header>
+        <strong class="cot-tile__valor">R$ 5,6887</strong>
+        <p class="cot-tile__nota">USD/BRL &middot; refer&ecirc;ncia do dia</p>
+      </article>
+      <article class="cot-tile">
+        <header class="cot-tile__topo"><span class="cot-tile__rotulo">Soja Paranagu&aacute;</span></header>
+        <strong class="cot-tile__valor">R$ 165,44</strong>
+        <p class="cot-tile__nota">Esalq/B3 &middot; R$/saca de 60 kg</p>
+      </article>
+    </div>
+
+    <div class="cot-terminal" id="cot-grafico" data-entra>
+      <div class="cot-terminal__barra">
+        <span class="cot-terminal__par">Soja &middot; gr&aacute;fico ao vivo</span>
+        <span class="cot-terminal__meta">candles &middot; 1 h &middot; fuso de Cuiab&aacute;</span>
+        <span class="cot-terminal__vivo"><span class="cot-pulso" aria-hidden="true"></span> ao vivo &middot; TradingView</span>
+      </div>
+      <div class="cot-terminal__grid">
+        <div class="cot-grafico" data-tv="grafico" role="img" aria-label="Gr&aacute;fico de candles da soja, ao vivo"></div>
+        <aside class="cot-livro" aria-label="Cota&ccedil;&otilde;es ao vivo de gr&atilde;os e c&acirc;mbio">
+          <div class="cot-livro__topo"><span>Gr&atilde;os &amp; c&acirc;mbio</span><span>&uacute;ltimo &middot; varia&ccedil;&atilde;o</span></div>
+          <div class="cot-livro__lista">
+            <div class="cot-cotacao" data-tv="cotacao" data-tv-simbolo="CAPITALCOM:SOYBEAN"></div>
+            <div class="cot-cotacao" data-tv="cotacao" data-tv-simbolo="CAPITALCOM:CORN"></div>
+            <div class="cot-cotacao" data-tv="cotacao" data-tv-simbolo="CAPITALCOM:WHEAT"></div>
+            <div class="cot-cotacao" data-tv="cotacao" data-tv-simbolo="FX_IDC:USDBRL"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ferramentas -->
+    <div class="cot-ferramentas">
+      <div class="cot-paineis" data-cascata>
+        <article class="cot-painel">
+          <h3>Vencimentos · Soja · Bolsa de Chicago (CBOT)</h3>
+          <p class="cot-fonte">Fonte: CME Group · US$/bushel · fechamento de referência</p>
+          <table class="cot-tabela">
+            <thead><tr><th scope="col">Contrato</th><th scope="col">Fechamento</th><th scope="col">Variação</th><th scope="col">%</th></tr></thead>
+            <tbody>
+              <tr><td>Janeiro/27</td><td>12,5800</td><td>-4,00</td><td class="cot-baixa">▼ -0,32%</td></tr>
+              <tr><td>Março/27</td><td>12,5900</td><td>-5,50</td><td class="cot-baixa">▼ -0,43%</td></tr>
+              <tr><td>Maio/27</td><td>12,6375</td><td>-6,50</td><td class="cot-baixa">▼ -0,51%</td></tr>
+              <tr><td>Julho/27</td><td>12,6675</td><td>-7,00</td><td class="cot-baixa">▼ -0,55%</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="cot-painel cot-calc" data-calc-chicago>
+          <h3>Chicago em reais por saca</h3>
+          <p class="cot-fonte">Conta rápida com o dólar de agora</p>
+          <div class="cot-calc__abas" data-calc-produto>
+            <button type="button" class="on" data-produto="soja">Soja</button>
+            <button type="button" data-produto="milho">Milho</button>
+          </div>
+          <p class="cot-calc__resultado"><b data-calc-resultado>R$ —</b><small>/saca</small></p>
+          <dl class="cot-calc__conta">
+            <div><dt data-chi-rotulo>Chicago</dt><dd data-chi-valor>—</dd></div>
+            <div><dt>Prêmio Paranaguá · US$/bu</dt><dd>+1,30</dd></div>
+            <div><dt>Bushels por saca de 60 kg</dt><dd data-bu-valor>—</dd></div>
+            <div><dt>Dólar agora</dt><dd>× 5,6887</dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <article class="cot-frete" data-frete data-entra>
+        <div class="cot-frete__topo">
+          <div>
+            <h3>Quanto custa o frete da sua carga</h3>
+            <p class="cot-fonte cot-fonte--claro">O piso m&iacute;nimo que a lei manda pagar ao transportador. Serve de base para a negocia&ccedil;&atilde;o.</p>
+          </div>
+          <span class="cot-chip cot-chip--escuro">Tabela ANTT &middot; Portaria SUROC n&ordm; 22/2026</span>
+        </div>
+
+        <div class="cot-frete__linha">
+          <label>De onde sai a carga
+            <select data-frete-origem>
+              <option value="Sinop &ndash; MT" selected>Sinop &ndash; MT (matriz)</option>
+              <option value="Santar&eacute;m &ndash; PA">Santar&eacute;m &ndash; PA</option>
+              <option value="Barrac&atilde;o &ndash; PR">Barrac&atilde;o &ndash; PR</option>
+              <option value="Nova Andradina &ndash; MS">Nova Andradina &ndash; MS</option>
+              <option value="Jaguar&atilde;o &ndash; RS">Jaguar&atilde;o &ndash; RS</option>
+            </select>
+          </label>
+          <label>Para onde vai
+            <select data-frete-destino>
+              <option value="Santos &ndash; SP" data-km="1750" selected>Porto de Santos &ndash; SP</option>
+              <option value="Paranagu&aacute; &ndash; PR" data-km="1900">Porto de Paranagu&aacute; &ndash; PR</option>
+              <option value="Miritituba &ndash; PA" data-km="1050">Porto de Miritituba &ndash; PA</option>
+              <option value="Santar&eacute;m &ndash; PA" data-km="1150">Porto de Santar&eacute;m &ndash; PA</option>
+              <option value="Rondon&oacute;polis &ndash; MT" data-km="510">Rondon&oacute;polis &ndash; MT</option>
+              <option value="Rio Verde &ndash; GO" data-km="940">Rio Verde &ndash; GO</option>
+              <option value="" data-km="">Outro destino&hellip;</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="cot-frete__linha">
+          <label>Dist&acirc;ncia da viagem
+            <span class="cot-frete__sufixo">
+              <input type="number" min="0" step="10" data-frete-distancia value="1750" aria-describedby="frete-dica-km">
+              <i>km</i>
+            </span>
+            <small id="frete-dica-km">Preenche sozinho quando voc&ecirc; escolhe um destino da lista.</small>
+          </label>
+          <label>Tipo de caminh&atilde;o
+            <select data-frete-veiculo>
+              <option value="2">Toco &middot; leva at&eacute; 12 t</option>
+              <option value="3">Truck &middot; leva at&eacute; 20 t</option>
+              <option value="4">Carreta &middot; leva at&eacute; 28 t</option>
+              <option value="5">Carreta &middot; leva at&eacute; 33 t</option>
+              <option value="6">Carreta LS &middot; leva at&eacute; 37 t</option>
+              <option value="7" selected>Bitrem &middot; leva at&eacute; 37 t</option>
+              <option value="9">Rodotrem &middot; leva at&eacute; 45 t</option>
+            </select>
+            <small>Na d&uacute;vida, deixe o bitrem: &eacute; o mais usado para gr&atilde;o.</small>
+          </label>
+        </div>
+
+        <p class="cot-frete__resumo" data-frete-resumo></p>
+
+        <div class="cot-frete__resultado">
+          <div><span>Voc&ecirc; paga pela viagem</span><b data-frete-total>R$ &mdash;</b><i>s&oacute; a ida, caminh&atilde;o cheio</i></div>
+          <div><span>Isso d&aacute;, por tonelada</span><b data-frete-t>R$ &mdash;</b><i>dividido pela carga do caminh&atilde;o</i></div>
+          <div><span>Isso d&aacute;, por saca</span><b data-frete-sc>R$ &mdash;</b><i>saca de 60 kg</i></div>
+        </div>
+
+        <a class="btn btn-principal" href="#" data-evento="destino" data-origem="frete">Negociar esse frete</a>
+      </article>
+
+      <p class="nota cot-nota">Gráfico e cotações ao vivo: TradingView. Valores das calculadoras são de referência — não constituem oferta.</p>
+    </div>
+  </div>
+</section>
+<!-- ===== fim da seção: cotações ===== -->
+
+<!-- ===== seção: canal ===== -->
+<section id="canal" class="secao canal">
+  <div class="container canal__grid">
+    <div class="canal__texto" data-entra>
+      <h2 data-titulo>Canal Agro</h2>
+      <p class="sub">A TV do agronegócio rodando aqui dentro, sem você sair da página: boletins de mercado ao vivo, previsão do tempo para as regiões produtoras, safra e entrevistas com quem entende — 24 horas por dia, direto para quem vive o campo.</p>
+    </div>
+    <div class="canal__media" data-entra>
+      <button type="button" class="canal__capa" data-canal aria-label="Assistir ao Canal Agro ao vivo">
+        <img src="img/canal-capa.webp" width="1280" height="720" alt="Carregamento de grão na lavoura, imagem da programação do Canal Agro" loading="lazy" decoding="async">
+        <!-- a transmissão de verdade, muda, entra por cima da capa quando a seção chega
+             perto da tela; o clique troca pelo player completo, com som -->
+        <video class="canal__previa" data-canal-previa muted loop playsinline aria-hidden="true"></video>
+        <span class="canal__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="canal__som" aria-hidden="true">clique para ouvir</span>
+        <span class="canal__selo" aria-hidden="true"><span class="cot-pulso"></span> ao vivo</span>
+        <span class="canal__tarja" aria-hidden="true">
+          <b>Canal Agro</b>
+          <i>Boletim de mercado, tempo e safra · 24 h no ar</i>
+        </span>
+      </button>
+    </div>
+    <div class="canal__rodape" data-cascata>
+      <ul class="canal__checks">
+        <li><span class="canal__mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-11"/></svg></span>Boletins de mercado ao longo do pregão</li>
+        <li><span class="canal__mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-11"/></svg></span>Previsão do tempo para as regiões produtoras</li>
+        <li><span class="canal__mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-11"/></svg></span>Entrevistas com produtores, analistas e indústria</li>
+        <li><span class="canal__mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-11"/></svg></span>Safra e logística acompanhadas de perto</li>
+      </ul>
+      <button type="button" class="btn btn-principal" data-canal-cheia>Assistir em tela cheia</button>
+    </div>
+  </div>
+</section>
+<!-- ===== fim da seção: canal ===== -->
+
+<!-- ===== seção: empresa ===== -->
+<section id="empresa" class="secao empresa">
+  <div class="container empresa__duo">
+    <div class="empresa__texto" data-entra>
+      <h2 data-titulo>Uma empresa de família com os pés na lavoura.</h2>
+      <p>Desde 2000 a Agrosementes compra, vende e comercializa grãos e sementes, com matriz em Sinop, um dos maiores polos do agronegócio brasileiro.</p>
+      <p>Trabalhamos com <b>operações casadas</b>: compra e venda simultâneas, que dão agilidade à negociação e segurança para os dois lados.</p>
+      <p>Todo negócio é formalizado em contrato assinado. É assim que construímos mais de duas décadas de relacionamento no campo.</p>
+      <div class="empresa__numeros" data-cascata>
+        <div class="num-card"><span class="num-card__valor">2000</span><p>ano em que a operação familiar começou em Sinop</p></div>
+        <div class="num-card"><span class="num-card__valor" data-contador="3" data-casas="0">3</span><p>países: Brasil, Argentina e Paraguai</p></div>
+        <div class="num-card"><span class="num-card__valor" data-contador="11" data-casas="0">11</span><p>estados brasileiros com negócios ativos</p></div>
+      </div>
+    </div>
+    <div class="empresa__visual" data-entra>
+      <!-- a colheita do cliente e o visual principal; o navio entra num card menor no
+           canto, para a composicao contar a lavoura e o destino no mesmo quadro -->
+      <figure class="empresa__cena">
+        <img class="empresa__foto" src="img/empresa-colheita.webp"
+          srcset="img/empresa-colheita-560.webp 560w, img/empresa-colheita.webp 1100w"
+          sizes="(max-width: 1024px) 92vw, 44vw"
+          width="1100" height="826" alt="Colheitadeira descarregando grão no caminhão, com a bandeira do Brasil na lavoura"
+          loading="lazy" decoding="async">
+        <img class="empresa__porto" src="img/empresa-porto.webp"
+          srcset="img/empresa-porto-270.webp 270w, img/empresa-porto.webp 540w"
+          sizes="(max-width: 1024px) 28vw, 15vw"
+          width="540" height="960" alt="Navio graneleiro sendo carregado de grão no porto"
+          loading="lazy" decoding="async">
+      </figure>
+    </div>
+  </div>
+</section>
+<!-- ===== fim da seção: empresa ===== -->
+
+<!-- ===== seção: processo ===== -->
+<section id="processo" class="secao processo">
+  <div class="container">
+    <div class="processo__topo" data-entra>
+      <div>
+        <h2 data-titulo>Como uma carga sai da sua fazenda</h2>
+        <p class="sub">O produtor entrega na porteira, a gente cuida do resto e acompanha cada etapa de perto.</p>
+      </div>
+      <a class="btn btn-principal processo__cta" href="#" data-evento="destino" data-origem="processo">Fale com a mesa</a>
+    </div>
+    <ol class="processo__linha" data-cascata>
+      <li class="processo__etapa">
+        <span class="processo__ponto" aria-hidden="true"></span>
+        <span class="processo__num">01</span>
+        <h3>Negociação</h3>
+        <p>Preço, volume e prazo fechados com a mesa e registrados em contrato assinado.</p>
+        <video class="processo__foto" data-video-perto muted loop playsinline preload="none"
+          poster="img/negociacao-poster.webp" width="450" height="600" aria-label="Contrato de compra e venda sendo assinado na mesa">
+          <source data-src="video/negociacao.webm" type="video/webm">
+        </video>
+      </li>
+      <li class="processo__etapa">
+        <span class="processo__ponto" aria-hidden="true"></span>
+        <span class="processo__num">02</span>
+        <h3>Classificação</h3>
+        <p>Nosso classificador confere o grão na fazenda antes de qualquer caminhão carregar.</p>
+        <video class="processo__foto" data-video-perto muted loop playsinline preload="none"
+          poster="img/classificacao-poster.webp" width="316" height="560" aria-label="Grão caindo da colheitadeira e conferido na mão, na fazenda">
+          <source data-src="video/classificacao.webm" type="video/webm">
+        </video>
+      </li>
+      <li class="processo__etapa">
+        <span class="processo__ponto" aria-hidden="true"></span>
+        <span class="processo__num">03</span>
+        <h3>Carga FOB</h3>
+        <p>A mercadoria é entregue na fazenda; o transporte fica por conta do comprador.</p>
+        <video class="processo__foto" data-video-perto muted loop playsinline preload="none"
+          poster="img/carga-fob-poster.webp" width="334" height="600" aria-label="Caminhão sendo carregado de grão na lavoura">
+          <source data-src="video/carga-fob.webm" type="video/webm">
+        </video>
+      </li>
+      <li class="processo__etapa">
+        <span class="processo__ponto" aria-hidden="true"></span>
+        <span class="processo__num">04</span>
+        <h3>Destino</h3>
+        <p>Acompanhamos a carga até o destino, no mercado interno ou na exportação.</p>
+        <video class="processo__foto" data-video-perto muted loop playsinline preload="none"
+          poster="img/destino-poster.webp" width="360" height="640" aria-label="Navio graneleiro e barcaça no porto, no destino da carga">
+          <source data-src="video/destino.webm" type="video/webm">
+        </video>
+      </li>
+    </ol>
+  </div>
+</section>
+<!-- ===== fim da seção: processo ===== -->
+
+<!-- ===== seção: produtos + ofertas ===== -->
+<section id="produtos" class="secao produtos">
+  <div class="container">
+    <div class="produtos__topo" data-entra>
+      <div>
+        <h2 data-titulo>O que a gente negocia</h2>
+        <p class="sub">Grãos padrão e fora de padrão, derivados, sementes e fertilizantes. Também atendemos pedidos específicos.</p>
+      </div>
+      <div class="produtos__setas" data-carrossel-nav>
+        <button type="button" class="seta-btn" data-carrossel-prev aria-label="Produto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="seta-btn" data-carrossel-next aria-label="Próximo produto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+
+    <div class="produtos__carrossel" data-carrossel>
+      <div class="produtos__trilho" data-carrossel-trilho>
+        <article class="produto">
+          <div class="produto__media"><img src="img/produto-soja.webp" width="640" height="440" alt="Soja a granel" loading="lazy" decoding="async"><span class="produto__badge">01</span></div>
+          <div class="produto__corpo">
+            <h3>Soja</h3>
+            <span class="produto__tag">Grão · padrão e avariada</span>
+            <p>Compra no campo, venda para indústria e exportação.</p>
+            <a class="btn btn-principal produto__btn" href="#" data-evento="destino" data-origem="produto-soja" data-produto="Soja">Negociar agora</a>
+          </div>
+        </article>
+        <article class="produto">
+          <div class="produto__media"><img src="img/produto-milho.webp" width="640" height="440" alt="Milho a granel" loading="lazy" decoding="async"><span class="produto__badge">02</span></div>
+          <div class="produto__corpo">
+            <h3>Milho</h3>
+            <span class="produto__tag">Grão · pronta entrega</span>
+            <p>Padrão e pronta entrega para o mercado interno.</p>
+            <a class="btn btn-principal produto__btn" href="#" data-evento="destino" data-origem="produto-milho" data-produto="Milho">Negociar agora</a>
+          </div>
+        </article>
+        <article class="produto">
+          <div class="produto__media"><img src="img/produto-sorgo.webp" width="640" height="440" alt="Sorgo a granel" loading="lazy" decoding="async"><span class="produto__badge">03</span></div>
+          <div class="produto__corpo">
+            <h3>Sorgo</h3>
+            <span class="produto__tag">Grão · nutrição animal</span>
+            <p>Sorgo vermelho para nutrição animal.</p>
+            <a class="btn btn-principal produto__btn" href="#" data-evento="destino" data-origem="produto-sorgo" data-produto="Sorgo">Negociar agora</a>
+          </div>
+        </article>
+        <article class="produto">
+          <div class="produto__media"><img src="img/produto-feijao.webp" width="640" height="440" alt="Feijão a granel" loading="lazy" decoding="async"><span class="produto__badge">04</span></div>
+          <div class="produto__corpo">
+            <h3>Feijão</h3>
+            <span class="produto__tag">Grão · mercado interno</span>
+            <p>Compra e venda para o mercado interno.</p>
+            <a class="btn btn-principal produto__btn" href="#" data-evento="destino" data-origem="produto-feijao" data-produto="Feijão">Negociar agora</a>
+          </div>
+        </article>
+        <article class="produto">
+          <div class="produto__media"><img src="img/produto-fertilizantes.webp" width="640" height="440" alt="Sacas de fertilizantes" loading="lazy" decoding="async"><span class="produto__badge">05</span></div>
+          <div class="produto__corpo">
+            <h3>Fertilizantes</h3>
+            <span class="produto__tag">Insumo · solo e foliar</span>
+            <p>Linha de solo e foliar. Peça a recomendação para a sua área.</p>
+            <a class="btn btn-principal produto__btn" href="#" data-evento="destino" data-origem="produto-fertilizantes" data-produto="Fertilizantes">Negociar agora</a>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- mostra que o trilho continua: um traço por produto, e o do lugar atual aceso -->
+    <div class="produtos__passos">
+      <span class="produtos__trilha" data-carrossel-passos aria-hidden="true"></span>
+      <span class="produtos__conta"><b data-carrossel-conta>1</b> / <span data-carrossel-total>5</span></span>
+      <span class="produtos__dica" data-carrossel-dica>Arraste para o lado</span>
+    </div>
+
+    <!-- ofertas da semana — cena com milharal + trator que anda ao rolar (desktop) -->
+    <div class="ofertas-cena" data-ofertas-cena data-entra>
+      <img class="ofertas-cena__milho" src="img/ofertas-milharal.webp" width="1500" height="121" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <img class="ofertas-cena__trator" data-trator src="img/ofertas-trator.webp" width="1040" height="387" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <div class="ofertas-wrap">
+      <div class="ofertas">
+      <img class="ofertas__fundo" src="img/ofertas-fundo.webp" width="1600" height="774" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <div class="ofertas__texto">
+        <h2 data-titulo>Ofertas da semana</h2>
+        <p class="sub">Lotes disponíveis para pronta entrega. Os volumes mudam rápido — confirme pelo WhatsApp.</p>
+      </div>
+      <div class="ofertas__cards" data-carrossel-celular data-carrossel-id="ofertas">
+        <article class="oferta">
+          <div class="oferta__media"><img src="img/oferta-trigo.webp" width="600" height="320" alt="Lote de trigo mourisco ensacado, pronto para carregamento" loading="lazy" decoding="async"></div>
+          <div class="oferta__corpo">
+            <span class="etiqueta">Disponível</span>
+            <h4>Trigo mourisco · sacas de 40 kg</h4>
+            <a class="btn btn-principal" href="#" data-evento="destino" data-origem="oferta-trigo" data-produto="Trigo mourisco">Quero trigo mourisco</a>
+          </div>
+        </article>
+        <article class="oferta">
+          <div class="oferta__media"><img src="img/oferta-milho.webp" width="600" height="320" alt="Lote de milho padrão" loading="lazy" decoding="async"></div>
+          <div class="oferta__corpo">
+            <span class="etiqueta">Disponível</span>
+            <h4>Milho padrão · pronta entrega</h4>
+            <a class="btn btn-principal" href="#" data-evento="destino" data-origem="oferta-milho" data-produto="Milho" data-qualidade="Padrão">Quero milho padrão</a>
+          </div>
+        </article>
+      </div>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ===== fim da seção: produtos + ofertas ===== -->
+
+<!-- ===== seção: negociacoes ===== -->
+<section id="negociacoes" class="secao negociacoes">
+  <div class="container">
+    <div class="negociacoes__topo" data-entra>
+      <div>
+        <span class="etiqueta">Demanda do mercado</span>
+        <h2 data-titulo>Quem está pedindo cotação agora</h2>
+      </div>
+      <p class="sub">A Agrosementes também recebe pedidos pela B2Brazil, a plataforma brasileira de comércio exterior. Este é o quadro da nossa conta por lá.</p>
+    </div>
+
+    <!-- quadro no visual do site, com os dados da central de negociações da B2Brazil -->
+    <div class="quadro" data-negociacoes data-entra>
+      <div class="quadro__lado">
+        <article class="pcard">
+          <header class="pcard__topo">
+            <h3>Central de negociações</h3>
+            <span class="pcard__fonte">
+              <svg class="pcard__escudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.9-7 9.5-4.1-1.6-7-5.2-7-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg>
+              B2Brazil
+            </span>
+          </header>
+
+          <ul class="pnum">
+            <li>
+              <span class="pnum__rotulo">Ativas</span>
+              <b class="contador" data-contador="622">622</b>
+            </li>
+            <li>
+              <span class="pnum__rotulo">Novas</span>
+              <b class="contador" data-contador="558">558</b>
+              <span class="pnum__parte" data-negociacoes-pct="novas">89,7%</span>
+            </li>
+            <li>
+              <span class="pnum__rotulo">Em negociação</span>
+              <b class="contador" data-contador="64">64</b>
+              <span class="pnum__parte" data-negociacoes-pct="negociando">10,3%</span>
+            </li>
+          </ul>
+
+          <!-- a barra mostra como as 622 ativas se dividem: o que ainda é pedido novo
+               e o que já virou conversa -->
+          <div class="pbarra" role="img" aria-label="Das 622 negociações ativas, 558 são solicitações novas e 64 estão em negociação">
+            <span class="pbarra__parte pbarra__parte--novas" data-negociacoes-barra="novas" style="flex-basis: 89.7%"></span>
+            <span class="pbarra__parte pbarra__parte--negociando" data-negociacoes-barra="negociando" style="flex-basis: 10.3%"></span>
+          </div>
+          <p class="pcard__pe">Fora das ativas, <b data-negociacoes-fechadas>4 negociações concluídas e 2 inativas</b>. Conta verificada da Agrosementes · dados de <time datetime="2026-12-17" data-negociacoes-data>17/12/2026</time>.</p>
+        </article>
+
+        <article class="pcard">
+          <header class="pcard__topo">
+            <h3>De onde chegaram</h3>
+            <span class="pcard__nota">últimos 5 pedidos</span>
+          </header>
+          <ul class="ppais" data-negociacoes-paises>
+            <li><span class="ppais__nome">Brasil</span><span class="ppais__barra"><i style="width: 100%"></i></span><b>3</b></li>
+            <li><span class="ppais__nome">Itália</span><span class="ppais__barra"><i style="width: 33.3%"></i></span><b>1</b></li>
+            <li><span class="ppais__nome">Taiwan</span><span class="ppais__barra"><i style="width: 33.3%"></i></span><b>1</b></li>
+          </ul>
+        </article>
+
+        <a class="pcard pcard--link" href="https://b2brazil.com/hotsite/agrosementes2" target="_blank" rel="noopener" data-evento="b2brazil" data-origem="negociacoes">
+          <span>Conferir o nosso perfil na B2Brazil</span>
+          <span class="pcard__seta" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <article class="pcard pcard--larga">
+        <header class="pcard__topo">
+          <h3>Pedidos recentes</h3>
+          <span class="pcard__nota">o nome e o contato de quem pede ficam ocultos</span>
+        </header>
+
+        <!-- sem JavaScript os filtros não fazem nada, então eles só aparecem quando o script roda -->
+        <div class="pfiltros" data-filtro-pedidos hidden role="group" aria-label="Filtrar os pedidos por produto">
+          <button type="button" data-filtro="" aria-pressed="true">Todos</button>
+          <button type="button" data-filtro="soja" aria-pressed="false">Soja</button>
+          <button type="button" data-filtro="milho" aria-pressed="false">Milho</button>
+        </div>
+
+        <ul class="ppedidos" data-negociacoes-lista>
+          <li class="pped" data-tags="soja milho">
+            <span class="pped__pais"><span class="pped__sigla" aria-hidden="true">IT</span>Itália</span>
+            <span class="pped__corpo"><b>Cotação de soja e milho</b><span class="pped__det">25 t de milho e 25 t de soja</span></span>
+            <time class="pped__quando" datetime="2026-12-17" data-desde>17/12/2026</time>
+          </li>
+          <li class="pped" data-tags="soja">
+            <span class="pped__pais"><span class="pped__sigla" aria-hidden="true">BR</span>Brasil</span>
+            <span class="pped__corpo"><b>Cotação de soja GMO</b></span>
+            <time class="pped__quando" datetime="2026-12-16" data-desde>16/12/2026</time>
+          </li>
+          <li class="pped" data-tags="soja">
+            <span class="pped__pais"><span class="pped__sigla" aria-hidden="true">BR</span>Brasil</span>
+            <span class="pped__corpo"><b>Cotação de soja GMO grau 2 e não GMO</b></span>
+            <time class="pped__quando" datetime="2026-12-10" data-desde>10/12/2026</time>
+          </li>
+          <li class="pped" data-tags="">
+            <span class="pped__pais"><span class="pped__sigla" aria-hidden="true">TW</span>Taiwan</span>
+            <span class="pped__corpo"><b>Solicitação de cotação</b></span>
+            <time class="pped__quando" datetime="2026-12-09" data-desde>09/12/2026</time>
+          </li>
+          <li class="pped" data-tags="milho">
+            <span class="pped__pais"><span class="pped__sigla" aria-hidden="true">BR</span>Brasil</span>
+            <span class="pped__corpo"><b>Milho branco para consumo humano</b></span>
+            <time class="pped__quando" datetime="2026-12-05" data-desde>05/12/2026</time>
+          </li>
+        </ul>
+        <p class="pcard__pe"><span data-filtro-conta>5</span> de <span data-filtro-total>5</span> pedidos · o mais novo primeiro</p>
+      </article>
+    </div>
+  </div>
+</section>
+<!-- ===== fim da seção: negociacoes ===== -->
+
+<!-- ===== seção: rede ===== -->
+<section id="rede" class="secao rede tema-profundo" data-fundo="escuro">
+  <span class="rede__folhagem" aria-hidden="true"></span>
+  <div class="container">
+    <div class="rede__topo" data-entra>
+      <h2 data-titulo>De Sinop até Santiago del Estero</h2>
+      <p class="sub">Oito praças de operação e negócios em onze estados. Onde tem grão para mover, a gente está perto.</p>
+    </div>
+
+    <div class="rede__corpo">
+      <!-- mapa da América do Sul: cada praça acende junto com a cidade na lista -->
+      <figure class="mapa mapa--areia" data-mapa-rede data-entra>
+<svg class="mapa__svg" viewBox="6 6 129.7 173" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa da América do Sul com as oito praças de operação da Agrosementes">
+          <path class="mapa__pais mapa__pais--foco" d="M41.5 213.4L43.9 219L47.5 221.9L51.4 223.1L50.2 225.5L47.5 225.7L46.1 224L41.5 223.9L41.5 213.4ZM72.1 128.9L70.6 134.9L70.7 138.2L70 138.9L69.7 142.8L73.2 145.7L72.8 148.1L74.5 149.6L74.4 151.3L71.7 155.7L67.6 157.7L62 158.4L59 158L59.6 160.2L59 162.9L59.5 164.7L57.8 166L55 166.5L52.3 165.2L51.3 166.1L51.6 169.8L53.5 170.9L55 169.8L55.9 171.7L53.3 172.9L51.1 175.3L50.7 179.2L50 181.2L47.4 181.3L45.2 183.3L44.4 186.3L47.1 189.2L49.8 190.1L48.8 193.8L45.6 196.1L43.8 201.1L41.2 202.8L40.1 204.9L41 209.5L42.8 212.1L39.1 211.2L32.4 210.6L31.2 207.9L31.3 204.6L29.4 204.9L28.4 203.3L28.2 198.8L30.3 196.9L31.2 194.2L30.9 192.1L32.4 188.6L33.4 183.3L33.1 181L34.3 180.3L34 178.8L32.7 178L33.6 176.4L32.4 174.9L31.7 170.6L32.8 169.8L32.4 165.3L33.8 158.3L35.4 157.1L34.6 153.6L34.6 150.4L36.7 148.2L36.6 145.3L38.2 142L38.2 138.9L37.5 138.3L36.2 132.7L37.9 129.3L37.6 126.2L38.6 123.3L40.5 120.4L42.4 118.5L41.6 117.2L42.2 116.2L42.1 111.1L45.1 109.6L46.1 106.5L45.7 105.7L48 103L51.7 103.7L53.3 105.9L54.4 103.5L57.6 103.6L63.1 109.2L65.4 109.6L68.8 111.9L71.6 113.1L72 114.4L69.3 119.2L75.2 120.5L77.4 120L80 117.6L80.4 114.9L81.8 114.3L83.2 116L83.1 118.5L78.9 121.5L75.8 124.6L72.1 128.9Z" data-pais="Argentina"/>
+          <path class="mapa__pais" d="M41.5 213.4L41.5 223.9L46.1 224L45.2 226L42.8 227.5L39.8 226.9L37.8 225.5L34.9 224.8L28.6 219.5L24.7 214.3L27 215.3L30.9 218.4L34.6 220.1L36 217.9L37 214.8L39.5 212.9L41.5 213.4ZM38.8 90.4L40.2 92.4L40.6 94.5L42 95.8L41.1 98.7L42.6 102L43.7 106.1L45.7 105.7L46.1 106.5L45.1 109.6L42.1 111.1L42.2 116.2L41.6 117.2L42.4 118.5L40.5 120.4L38.6 123.3L37.6 126.2L37.9 129.3L36.2 132.7L37.5 138.3L38.2 138.9L38.2 142L36.6 145.3L36.7 148.2L34.6 150.4L34.6 153.6L35.4 157.1L33.8 158.3L32.4 165.3L32.8 169.8L31.7 170.6L32.4 174.9L33.6 176.4L32.7 178L34 178.8L34.3 180.3L33.1 181L33.4 183.3L32.4 188.6L30.9 192.1L31.2 194.2L30.3 196.9L28.2 198.8L28.4 203.3L29.4 204.9L31.3 204.6L31.2 207.9L32.4 210.6L39.1 211.2L41.7 211.9L39.2 211.8L35.4 214.6L34.9 218.9L33.7 219.1L30.6 217.5L27.4 214.3L23.9 211.7L23.1 208.8L23.9 206.2L22.5 203.3L22.1 196L23.3 192L26.2 188.8L22 187.7L24.7 184.1L25.6 177.6L28.7 179L30.1 171L28.3 170L27.4 174.8L25.7 174.2L27.5 162L28.8 159.6L27.9 156.1L27.7 152.1L28.9 152L32.5 141.1L33.7 136.1L33.1 131.2L33.9 128.6L33.5 124.6L35.2 120.8L37.4 101.7L37.2 96.8L36.7 92.7L38.1 91.9L38.8 90.4Z"/>
+          <path class="mapa__pais" d="M72.1 128.9L73.9 128.6L76.7 131.1L77.7 131L82.7 134.9L84.3 137.1L83.1 138.7L83.9 140.6L82.7 142.7L79.5 144.6L77.5 143.9L76 144.3L73.4 142.8L71.5 142.9L69.8 141.1L70 138.9L70.7 138.2L70.6 134.9L72.1 128.9Z"/>
+          <path class="mapa__pais mapa__pais--foco" d="M83.9 140.6L83.1 138.7L84.3 137.1L82.7 134.9L77.7 131L76.7 131.1L73.9 128.6L72.1 128.9L75.8 124.6L78.9 121.5L83.1 118.5L83.2 116L81.8 114.3L80.4 114.9L81.3 111.3L81.3 109.6L80.3 109L79.3 109.5L78.3 109.4L77.7 105.5L77.1 104.6L75.3 103.8L74.1 104.3L71.2 103.8L71.4 99.7L70.6 98.1L71.4 97.5L71.2 95.8L71.9 94.5L72.4 92.2L71.8 90.4L70.3 89.5L70 88.4L70.4 86.7L65 86.6L64 83.2L64.8 83.2L64.1 79.5L62.5 78.6L60.7 78.6L59.6 77.8L57.7 77.3L56.6 76.2L53.5 75.7L50.5 73.2L50.6 68.1L47 68.5L43.1 70.8L42.5 71.6L39 71.4L37.4 71.9L36.2 71.6L36.4 67.3L34.1 69L31.6 68.9L30.6 67.4L28.7 67.2L29.3 66L27.8 64.3L26.6 61.8L27.4 61.3L27.4 60.1L29 59.3L28.8 57.8L29.5 56.8L29.7 55.5L32.8 53.6L35.1 53.1L35.5 52.6L38 52.8L39.3 43.9L38.9 42.4L37.6 41.3L37.6 39.3L39.2 38.9L39.8 39.1L39.9 38.1L38.2 37.8L38.2 36.1L43.6 36.1L44.5 35.2L45.3 36L45.9 37.7L46.4 37.3L47.9 38.8L50.1 38.6L50.6 37.8L53.8 36.7L54.1 35.5L56.1 34.7L56 34.1L53.6 33.9L53.2 32.1L53.3 30.3L52.1 29.6L52.6 29.3L56.9 30.3L57.7 29.7L62.8 28.2L63.8 27.1L63.4 26.4L64.9 26.2L65.5 26.9L65.2 28.1L66.1 28.5L66.8 29.8L66 30.8L65.5 33.2L66.3 34.6L66.5 35.9L68.2 37.2L69.5 37.3L69.8 36.8L72 36.1L72.9 35.4L76.6 35.8L76.8 35.2L76.4 34.6L76.7 33.9L77.8 34.1L79.1 33.8L81.9 35L82.8 34.2L83.4 34.3L83.8 35.1L85.1 34.9L86.2 33.9L87 31.8L88.6 29.3L89.6 29.1L91.8 35.5L93.3 36L93.4 37.9L91.3 40.2L92.2 41L97.1 41.5L97.2 44.3L99.3 42.4L107.4 45.1L108.8 46.8L108.3 48.3L111.5 47.4L116.9 48.9L121.1 48.8L125.2 51.1L128.7 54.2L130.9 55L133.3 55.1L134.3 56L135.7 61.3L134.6 65.9L129.2 71.7L127.5 74.9L125.4 77.4L124.7 77.4L123.9 79.5L124.1 84.9L123.1 91.3L122.2 92.4L121.7 96.4L118.9 100.2L118.4 103.3L116.2 104.6L115.5 106.4L112.5 106.4L108.1 107.6L106.2 108.9L103 109.8L99.8 112.2L97.4 115.3L97 117.6L97.5 119.3L97 122.5L96.3 124L94.4 125.8L91.3 131.4L87 135.5L85.7 138.7L83.9 140.6Z" data-pais="Brasil"/>
+          <path class="mapa__pais" d="M39 71.4L42.5 71.6L43.1 70.8L47 68.5L50.6 68.1L50.5 73.2L53.5 75.7L56.6 76.2L57.7 77.3L59.6 77.8L60.7 78.6L62.5 78.6L64.1 79.5L64.8 83.2L64 83.2L65 86.6L70.4 86.7L70 88.4L70.3 89.5L71.8 90.4L72.4 92.2L71.9 94.5L71.2 95.8L71.4 97.5L70.6 98.1L70.5 97.2L67.9 95.7L65.3 95.6L60.5 96.5L59.2 99.1L59.1 100.7L58 104.2L57.6 103.6L54.4 103.5L53.3 105.9L51.7 103.7L48 103L45.7 105.7L43.7 106.1L42.6 102L41.1 98.7L42 95.8L40.6 94.5L40.2 92.4L38.8 90.4L40.6 87.3L39.4 84.9L40 83.9L39.5 82.8L40.6 81.4L40.8 77L41.4 76L39 71.4Z"/>
+          <path class="mapa__pais" d="M38 52.8L35.5 52.6L35.1 53.1L32.8 53.6L29.7 55.5L29.5 56.8L28.8 57.8L29 59.3L27.4 60.1L27.4 61.3L26.6 61.8L27.8 64.3L29.3 66L28.7 67.2L30.6 67.4L31.6 68.9L34.1 69L36.4 67.3L36.2 71.6L37.4 71.9L39 71.4L41.4 76L40.8 77L40.6 81.4L39.5 82.8L40 83.9L39.4 84.9L40.6 87.3L38.1 91.9L36.7 92.7L33.9 91L33.6 89.8L28.1 86.9L23.1 83.7L21 82L19.9 79.6L20.3 78.8L17.9 75L12.6 64.2L11.4 62.9L10.6 60.9L8.4 59L6.4 57.9L7.3 56.6L6 54L6.9 52L9.1 50.3L9.4 51.5L8.6 52.1L8.7 53.1L9.8 52.9L11 53.2L12.1 54.6L13.7 53.5L14.2 51.6L15.9 49.2L19.3 48.1L22.3 45.2L23.1 43.4L22.8 41.2L23.5 41L25.4 42.3L26.2 43.6L27.5 44.3L29.2 47.2L31.2 47.6L32.8 46.9L33.8 47.3L35.4 47.1L37.6 48.4L35.8 51.2L36.6 51.3L38 52.8Z"/>
+          <path class="mapa__pais" d="M46.4 37.3L45.9 37.7L45.3 36L44.5 35.2L43.6 36.1L38.2 36.1L38.2 37.8L39.9 38.1L39.8 39.1L39.2 38.9L37.6 39.3L37.6 41.3L38.9 42.4L39.3 43.9L38 52.8L36.6 51.3L35.8 51.2L37.6 48.4L35.4 47.1L33.8 47.3L32.8 46.9L31.2 47.6L29.2 47.2L27.5 44.3L26.2 43.6L25.4 42.3L23.5 41L22.8 41.2L20.2 39.7L19.4 40.1L17.1 39.7L16.4 38.5L15.9 38.6L13.1 37L12.7 36.1L13.8 35.9L13.6 34.5L14.3 33.5L15.7 33.3L17.9 30.1L16.9 29.5L17.4 27.8L16.8 25.3L17.4 24.6L16.9 22.2L15.8 20.7L16.2 19.3L17.1 19.6L17.6 18.7L16.9 17.1L17.3 16.6L18.7 16.7L20.8 14.8L21.9 14.5L22.5 11.2L24.1 9.8L25.8 9.8L26 9.2L28.2 9.4L31.5 7.4L32.8 6L33.8 6.2L34.5 6.9L34 7.9L32.2 8.4L31.5 9.8L29.6 11.6L29.3 13.7L28.5 15.3L29.9 15.5L30.3 16.8L30.9 17.4L30.9 20.1L31.6 20.4L32.3 21.4L35.8 21.1L37.4 21.4L39.4 23.9L44.1 23.4L45.1 23.9L44 26.3L43.7 28.3L44.3 30.1L45.1 31L45.2 31.6L43.8 33L44.8 33.6L45.5 34.6L46.4 37.3Z"/>
+          <path class="mapa__pais" d="M63.4 26.4L63.8 27.1L62.8 28.2L57.7 29.7L56.9 30.3L52.6 29.3L52.1 29.6L53.3 30.3L53.2 32.1L53.6 33.9L56 34.1L56.1 34.7L54.1 35.5L53.8 36.7L50.6 37.8L50.1 38.6L47.9 38.8L46.4 37.3L45.5 34.6L44.8 33.6L43.8 33L45.2 31.6L45.1 31L44.3 30.1L43.7 28.3L44 26.3L45.1 23.9L44.1 23.4L39.4 23.9L37.4 21.4L35.8 21.1L32.3 21.4L31.6 20.4L30.9 20.1L30.9 17.4L30.3 16.8L29.9 15.5L28.5 15.3L29.3 13.7L29.6 11.6L31.5 9.8L32.2 8.4L34 7.9L33.9 8.6L32.3 8.9L33.2 10.2L33.2 11.6L31.9 13.3L33 15.5L34.2 15.3L34.8 13.3L33.9 12.3L33.8 10.2L37.3 9L36.9 7.7L37.9 6.8L38.9 8.8L40.8 8.8L42.6 10.4L42.7 11.3L48.2 11.1L49.8 12.3L51.9 12.7L53.4 11.8L53.5 11.1L60.3 10.9L57.9 11.7L58.8 13.1L61.1 13.3L63.2 14.7L63.6 16.9L65 16.8L66.1 17.5L63.9 19.1L63.7 20.2L64.7 21.2L64 21.7L62.3 22.2L62.3 23.5L61.5 24.2L63.4 26.4Z"/>
+          <path class="mapa__pais" d="M75.1 35.5L72.9 35.4L72 36.1L69.8 36.8L69.5 37.3L68.2 37.2L66.5 35.9L66.3 34.6L65.5 33.2L66 30.8L66.8 29.8L66.1 28.5L65.2 28.1L65.5 26.9L64.9 26.2L63.4 26.4L61.5 24.2L62.3 23.5L62.3 22.2L64 21.7L64.7 21.2L63.7 20.2L63.9 19.1L66.1 17.5L68 18.5L69.7 20.4L69.8 21.8L70.8 21.9L73.4 24.2L73 26.7L71.3 27.4L71.4 28.1L70.9 29.5L72.1 31.6L73 31.6L73.4 33.1L75.1 35.5Z"/>
+          <path class="mapa__pais" d="M80.7 34.4L79.1 33.8L77.8 34.1L76.7 33.9L76.4 34.6L76.8 35.2L76.6 35.8L75.1 35.5L73.4 33.1L73 31.6L72.1 31.6L70.9 29.5L71.4 28.1L71.3 27.4L73 26.7L73.4 24.2L76.7 24.8L77 24.3L79.3 24.1L82.3 24.8L80.8 27.2L81 29.1L82.1 30.8L81.4 33.2L80.7 34.4Z"/>
+          <path class="mapa__pais" d="M22.8 41.2L23.1 43.4L22.3 45.2L19.3 48.1L15.9 49.2L14.2 51.6L13.7 53.5L12.1 54.6L11 53.2L9.8 52.9L8.7 53.1L8.6 52.1L9.4 51.5L9.1 50.3L10.6 48.2L9.9 47L8.9 48.3L7.2 47.1L7.8 46.3L7.3 43.8L8.3 43.3L8.8 41.6L9.9 39.8L9.7 38.7L13.1 37L15.9 38.6L16.4 38.5L17.1 39.7L19.4 40.1L20.2 39.7L22.8 41.2Z"/>
+          <path class="mapa__pais mapa__pais--foco" d="M70.6 98.1L71.4 99.7L71.2 103.8L74.1 104.3L75.3 103.8L77.1 104.6L77.7 105.5L78.3 109.4L79.3 109.5L80.3 109L81.3 109.6L81.3 111.3L80 117.6L77.4 120L75.2 120.5L69.3 119.2L72 114.4L71.6 113.1L68.8 111.9L65.4 109.6L63.1 109.2L58 104.2L59.1 100.7L59.2 99.1L60.5 96.5L65.3 95.6L67.9 95.7L70.5 97.2L70.6 98.1Z" data-pais="Paraguai"/>
+          <g class="mapa__praca mapa__praca--matriz" data-praca="sinop" data-nome="Sinop · MT" data-pais="Brasil" data-foto="img/matriz.webp" data-foto-alt="Fachada da matriz da Agrosementes em Sinop, Mato Grosso" data-foto-legenda="Matriz · Av. Magda de Cássia Pissinatti, 1312" data-link="https://www.google.com/maps/search/?api=1&amp;query=Agrosementes%2C%20Av.%20Magda%20de%20C%C3%A1ssia%20Pissinatti%201312%2C%20Sinop%20-%20MT" transform="translate(77.96 74.02)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <g class="mapa__praca" data-praca="santarem" data-nome="Santarém · PA" data-pais="Brasil" transform="translate(80.17 47.61)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <g class="mapa__praca" data-praca="barracao" data-nome="Barracão · PR" data-pais="Brasil" transform="translate(83.16 116.44)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <g class="mapa__praca" data-praca="jaguarao" data-nome="Jaguarão · RS" data-pais="Brasil" transform="translate(83.85 136.59)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <g class="mapa__praca" data-praca="andradina" data-nome="Nova Andradina · MS" data-pais="Brasil" transform="translate(83.96 104.21)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <g class="mapa__praca" data-praca="charata" data-nome="Charata" data-pais="Argentina" transform="translate(62.18 119.44)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <g class="mapa__praca" data-praca="santiago" data-nome="Santiago del Estero" data-pais="Argentina" transform="translate(53.63 121.25)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <g class="mapa__praca" data-praca="assuncao" data-nome="Assunção" data-pais="Paraguai" transform="translate(72.2 113.39)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <!-- operações sem praça própria: ponto menor, ligado à pílula do estado -->
+          <g class="mapa__praca mapa__praca--apoio" data-praca="goias" data-nome="Goiás" data-pais="Brasil" transform="translate(95.29 87.76)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <g class="mapa__praca mapa__praca--apoio" data-praca="tocantins" data-nome="Tocantins" data-pais="Brasil" transform="translate(97.84 69.17)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <g class="mapa__praca mapa__praca--apoio" data-praca="santacatarina" data-nome="Santa Catarina" data-pais="Brasil" transform="translate(85.93 119.03)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <g class="mapa__praca mapa__praca--apoio" data-praca="saopaulo" data-nome="São Paulo" data-pais="Brasil" transform="translate(94.59 103.44)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <g class="mapa__praca mapa__praca--apoio" data-praca="bahia" data-nome="Bahia" data-pais="Brasil" transform="translate(107.11 74.75)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+          <g class="mapa__praca mapa__praca--apoio" data-praca="rondonia" data-nome="Rondônia" data-pais="Brasil" transform="translate(65.04 76.43)">
+            <circle class="mapa__pulso" r="9"/>
+            <circle class="mapa__halo" r="9"/>
+            <circle class="mapa__ponto" r="3.4"/>
+          </g>
+        </svg>
+        <span class="mapa__rotulo" data-mapa-rotulo aria-hidden="true"></span>
+        <!-- cartão da foto: abre em cima do pino da praça que tem foto (hoje, a matriz) -->
+        <a class="mapa__foto" data-mapa-foto aria-hidden="true" tabindex="-1" target="_blank" rel="noopener noreferrer">
+          <span class="mapa__foto-quadro"><img alt="" width="520" height="340" loading="lazy"></span>
+          <b class="mapa__foto-nome"></b>
+          <span class="mapa__foto-legenda"></span>
+          <span class="mapa__foto-cta">Abrir no mapa &#8599;</span>
+        </a>
+      </figure>
+
+      <div class="rede__lista">
+        <div class="rede__pracas" data-cascata>
+        <div class="praca">
+          <div class="praca__topo"><h4>Brasil</h4><span class="cot-chip">5 praças</span></div>
+          <div class="praca__pills"><button type="button" class="pill pill--forte" data-cidade="sinop">Sinop · MT (matriz)</button><button type="button" class="pill" data-cidade="santarem">Santarém · PA</button><button type="button" class="pill" data-cidade="barracao">Barracão · PR</button><button type="button" class="pill" data-cidade="jaguarao">Jaguarão · RS</button><button type="button" class="pill" data-cidade="andradina">Nova Andradina · MS</button></div>
+          <div class="praca__extra"><p class="praca__nota">Também com operações em</p><div class="praca__pills"><button type="button" class="pill pill--fraca" data-cidade="goias">Goiás</button><button type="button" class="pill pill--fraca" data-cidade="tocantins">Tocantins</button><button type="button" class="pill pill--fraca" data-cidade="santacatarina">Santa Catarina</button><button type="button" class="pill pill--fraca" data-cidade="saopaulo">São Paulo</button><button type="button" class="pill pill--fraca" data-cidade="bahia">Bahia</button><button type="button" class="pill pill--fraca" data-cidade="rondonia">Rondônia</button></div></div>
+        </div>
+        <div class="praca">
+          <div class="praca__topo"><h4>Argentina</h4><span class="cot-chip">2 praças</span></div>
+          <div class="praca__pills"><button type="button" class="pill" data-cidade="charata">Charata</button><button type="button" class="pill" data-cidade="santiago">Santiago del Estero</button></div>
+        </div>
+        <div class="praca">
+          <div class="praca__topo"><h4>Paraguai</h4><span class="cot-chip">1 praça</span></div>
+          <div class="praca__pills"><button type="button" class="pill" data-cidade="assuncao">Assunção</button></div>
+        </div>
+        </div>
+        <a class="rede__sede" data-mapa href="https://www.google.com/maps/search/?api=1&amp;query=Agrosementes%2C%20Av.%20Magda%20de%20C%C3%A1ssia%20Pissinatti%201312%2C%20Sinop%20-%20MT"
+           target="_blank" rel="noopener noreferrer"
+           aria-label="Abrir o mapa da sede em Sinop, MT, numa nova aba">
+          <b>Sinop · MT — matriz</b>
+          <span>Av. Magda de Cássia Pissinatti, 1312 · Residencial Florença</span>
+          <span class="rede__sede-cta">Abrir no mapa ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ===== fim da seção: rede ===== -->
+
+<!-- ===== seção: valores ===== -->
+<section id="valores" class="secao valores">
+  <div class="container">
+    <div class="valores__topo" data-entra>
+      <h2 data-titulo>No que a gente acredita</h2>
+      <p class="sub">Mais de duas décadas movendo grão perto de quem produz. Trabalhamos com negócio transparente, do primeiro contato ao contrato assinado, e com gente que entende de lavoura dos dois lados da mesa. Estes são os princípios que guiam cada operação da&nbsp;Agrosementes.</p>
+    </div>
+    <div class="valores__bento" data-lados>
+      <article class="valores__linha">
+        <div class="valores__bloco">
+          <h3>Missão</h3>
+          <p>Grãos e sementes de qualidade, fortalecendo a parceria com o campo.</p>
+        </div>
+        <figure class="valores__foto"><img src="img/valor-missao.webp" width="1220" height="480" alt="Mãos de produtor deixando grãos de soja escorrerem entre os dedos, no terreiro" loading="lazy" decoding="async"></figure>
+      </article>
+      <article class="valores__linha valores__linha--escura">
+        <div class="valores__bloco">
+          <h3>Visão</h3>
+          <p>Ser referência no agronegócio e ajudar o setor a crescer.</p>
+        </div>
+        <figure class="valores__foto"><img src="img/valor-visao.webp" width="1220" height="480" alt="Topo de um silo de armazenagem de grãos contra o céu limpo" loading="lazy" decoding="async"></figure>
+      </article>
+      <article class="valores__linha">
+        <div class="valores__bloco">
+          <h3>Qualidade</h3>
+          <p>Do grão à logística, cada carga nos padrões mais altos.</p>
+        </div>
+        <figure class="valores__foto"><img src="img/valor-qualidade.webp" width="1220" height="480" alt="Grãos caindo do tubo de descarga da colheitadeira contra o céu" loading="lazy" decoding="async"></figure>
+      </article>
+      <article class="valores__linha valores__linha--escura">
+        <div class="valores__bloco">
+          <h3>Ética</h3>
+          <p>Toda operação em contrato assinado. Legalidade inegociável.</p>
+        </div>
+        <figure class="valores__foto"><img src="img/valor-etica.webp" width="1220" height="480" alt="Aperto de mão fechando negócio, em primeiro plano" loading="lazy" decoding="async"></figure>
+      </article>
+      <article class="valores__linha">
+        <div class="valores__bloco">
+          <h3>Parceria</h3>
+          <p>Relações de longo prazo com produtores, fornecedores e clientes.</p>
+        </div>
+        <figure class="valores__foto"><img src="img/valor-parceria.webp" width="1220" height="480" alt="Dois profissionais conversando sobre uma lista de conferência, no meio da produção" loading="lazy" decoding="async"></figure>
+      </article>
+      <article class="valores__linha valores__linha--escura">
+        <div class="valores__bloco">
+          <h3>Sustentabilidade</h3>
+          <p>Práticas que reduzem o impacto e fortalecem a economia local.</p>
+        </div>
+        <figure class="valores__foto"><img src="img/valor-sustentabilidade.webp" width="1220" height="480" alt="Lavoura de milho recém-plantada, com as linhas de plantio indo até o horizonte" loading="lazy" decoding="async"></figure>
+      </article>
+    </div>
+  </div>
+</section>
+<!-- ===== fim da seção: valores ===== -->
+
+<!-- ===== seção: notícias ===== -->
+<section id="noticias" class="secao noticias">
+  <div class="container">
+    <div class="noticias__topo" data-entra>
+      <div>
+        <h2 data-titulo>Conteúdo e notícias do agro</h2>
+        <p class="sub noticias__sub">As manchetes mais recentes do mercado e da safra, atualizadas automaticamente ao longo do dia.</p>
+      </div>
+      <a class="btn btn-secundario noticias__mais" href="https://www.noticiasagricolas.com.br/" target="_blank" rel="noopener external" data-evento="noticias-mais" data-origem="noticias">Ver mais conteúdos</a>
+      <!-- efeito: carrossel-no-celular -->
+      <div class="carrossel__setas" data-carrossel-setas="noticias">
+        <button class="seta-btn" type="button" data-carrossel-ir="-1" aria-label="Notícia anterior">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="seta-btn" type="button" data-carrossel-ir="1" aria-label="Próxima notícia">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="noticias__grade" data-cascata data-carrossel-celular data-carrossel-id="noticias">
+      <article class="noticia">
+        <a class="noticia__link" href="https://www.noticiasagricolas.com.br/noticias/soja/433201-soja-sobe-em-chicago-nesta-5-feira-com-oleo-avancando-quase-2-e-novas-altas-do-petroleo.html" target="_blank" rel="noopener external" data-evento="noticia" data-origem="noticias">
+          <span class="noticia__media">
+            <img src="img/noticias/soja-chicago.webp" width="720" height="405" alt="Lavoura de soja" loading="lazy" decoding="async">
+            <span class="noticia__etiqueta">Mercado</span>
+            <span class="noticia__badge" aria-hidden="true">↗</span>
+          </span>
+          <span class="noticia__corpo">
+            <span class="noticia__fonte">Notícias Agrícolas</span>
+            <h4>Soja sobe em Chicago nesta 5ª feira, com óleo avançando quase 2% e novas altas do petróleo</h4>
+            <span class="noticia__ler">Ler no Notícias Agrícolas <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+      </article>
+      <article class="noticia">
+        <a class="noticia__link" href="https://www.noticiasagricolas.com.br/noticias/politica-economia/433207-dolar-recua-ante-o-real-acompanhando-exterior.html" target="_blank" rel="noopener external" data-evento="noticia" data-origem="noticias">
+          <span class="noticia__media">
+            <img src="img/noticias/dolar.webp" width="720" height="405" alt="Notas de real e de dólar" loading="lazy" decoding="async">
+            <span class="noticia__etiqueta">Câmbio</span>
+            <span class="noticia__badge" aria-hidden="true">↗</span>
+          </span>
+          <span class="noticia__corpo">
+            <span class="noticia__fonte">Notícias Agrícolas</span>
+            <h4>Dólar recua ante o real acompanhando exterior</h4>
+            <span class="noticia__ler">Ler no Notícias Agrícolas <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+      </article>
+      <article class="noticia">
+        <a class="noticia__link" href="https://www.noticiasagricolas.com.br/noticias/tempo-e-clima/433221-temporais-voltam-ao-sul-e-chuva-pode-chegar-a-100-mm-no-rs.html" target="_blank" rel="noopener external" data-evento="noticia" data-origem="noticias">
+          <span class="noticia__media">
+            <img src="img/noticias/chuva-sul.webp" width="720" height="405" alt="Chuva sobre a lavoura" loading="lazy" decoding="async">
+            <span class="noticia__etiqueta">Tempo e clima</span>
+            <span class="noticia__badge" aria-hidden="true">↗</span>
+          </span>
+          <span class="noticia__corpo">
+            <span class="noticia__fonte">Notícias Agrícolas</span>
+            <h4>Temporais voltam ao Sul e chuva pode chegar a 100 mm no RS</h4>
+            <span class="noticia__ler">Ler no Notícias Agrícolas <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+      </article>
+      <article class="noticia">
+        <a class="noticia__link" href="https://www.noticiasagricolas.com.br/noticias/soja/433174-enquanto-a-genetica-da-soja-evolui-novos-desafios-surgem-nas-lavouras-e-exigem-avancos-nas-pesquisas.html" target="_blank" rel="noopener external" data-evento="noticia" data-origem="noticias">
+          <span class="noticia__media">
+            <img src="img/noticias/genetica-soja.webp" width="720" height="405" alt="Planta de soja na lavoura" loading="lazy" decoding="async">
+            <span class="noticia__etiqueta">Soja</span>
+            <span class="noticia__badge" aria-hidden="true">↗</span>
+          </span>
+          <span class="noticia__corpo">
+            <span class="noticia__fonte">Notícias Agrícolas</span>
+            <h4>Enquanto a genética da soja evolui, novos desafios surgem nas lavouras e exigem avanços nas pesquisas</h4>
+            <span class="noticia__ler">Ler no Notícias Agrícolas <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+      </article>
+      <article class="noticia">
+        <a class="noticia__link" href="https://www.noticiasagricolas.com.br/noticias/politica-economia/433220-senado-aprova-projeto-que-facilita-circulacao-de-maquinas-agricolas-em-rodovias.html" target="_blank" rel="noopener external" data-evento="noticia" data-origem="noticias">
+          <span class="noticia__media">
+            <img src="img/noticias/maquinas-rodovias.webp" width="720" height="405" alt="Sessão no Senado Federal" loading="lazy" decoding="async">
+            <span class="noticia__etiqueta">Política agrícola</span>
+            <span class="noticia__badge" aria-hidden="true">↗</span>
+          </span>
+          <span class="noticia__corpo">
+            <span class="noticia__fonte">Notícias Agrícolas</span>
+            <h4>Senado aprova projeto que facilita circulação de máquinas agrícolas em rodovias</h4>
+            <span class="noticia__ler">Ler no Notícias Agrícolas <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+      </article>
+      <article class="noticia">
+        <a class="noticia__link" href="https://www.noticiasagricolas.com.br/noticias/agronegocio/433171-estudo-com-mais-de-1-milhao-de-talhoes-na-australia-aponta-ganhos-de-produtividade-do-trigo-com-rotacao-de-culturas.html" target="_blank" rel="noopener external" data-evento="noticia" data-origem="noticias">
+          <span class="noticia__media">
+            <img src="img/noticias/trigo-rotacao.webp" width="720" height="405" alt="Lavoura de trigo ao amanhecer" loading="lazy" decoding="async">
+            <span class="noticia__etiqueta">Agronegócio</span>
+            <span class="noticia__badge" aria-hidden="true">↗</span>
+          </span>
+          <span class="noticia__corpo">
+            <span class="noticia__fonte">Notícias Agrícolas</span>
+            <h4>Estudo com mais de 1 milhão de talhões na Austrália aponta ganhos de produtividade do trigo com rotação de culturas</h4>
+            <span class="noticia__ler">Ler no Notícias Agrícolas <span aria-hidden="true">↗</span></span>
+          </span>
+        </a>
+      </article>
+    </div>
+    <p class="nota noticias__nota">Manchetes e imagens de <a href="https://www.noticiasagricolas.com.br/" target="_blank" rel="noopener external">Notícias Agrícolas</a>. Cada card abre a matéria no site da fonte.</p>
+  </div>
+</section>
+<!-- ===== fim da seção: notícias ===== -->
+
+<!-- ===== seção: chamada final ===== -->
+<section class="secao final" aria-labelledby="final-titulo" data-fundo="escuro">
+  <div class="final__faixa" aria-label="Cotações ao vivo">
+    <span class="final__faixa-vivo"><span class="cot-pulso" aria-hidden="true"></span>Ao vivo</span>
+    <div class="final__fita" data-tv="fita"></div>
+  </div>
+  <picture class="final__fundo" aria-hidden="true">
+    <source media="(max-width: 767px)" srcset="img/final-campo-celular.avif">
+    <img src="img/final-campo.avif" width="1920" height="836" alt="" loading="lazy" decoding="async">
+  </picture>
+  <div class="container final__inner" data-entra>
+    <h2 data-titulo id="final-titulo">Tem gr&atilde;o para vender<br> ou precisa comprar?</h2>
+    <p class="final__sub">Fale direto com a mesa &mdash; compra, venda, frete e exporta&ccedil;&atilde;o. A gente responde no mesmo dia &uacute;til, passa pre&ccedil;o e condi&ccedil;&atilde;o na hora e <b>acompanha do primeiro contato ao contrato assinado.</b></p>
+    <div class="final__acoes">
+      <a class="btn btn-principal" href="#" data-evento="destino" data-origem="final">Fale com a mesa</a>
+      <a class="btn btn-fantasma" href="tel:+556699155742" data-evento="ligar" data-origem="final">Ligar para a mesa</a>
+    </div>
+  </div>
+  <span class="final__silhueta" aria-hidden="true"></span>
+</section>
+<!-- ===== fim da seção: chamada final ===== -->
+
+</main>
+
+<!-- ===== seção: rodape ===== -->
+<footer class="rodape" data-fundo="escuro">
+  <div class="container">
+    <div class="rodape__grade">
+      <div class="rodape__marca">
+        <img src="img/logo.svg" width="150" height="37" alt="Agrosementes">
+        <p>Insumos agrícolas e cereais. Compra, venda e exportação de grãos e sementes desde 2000.</p>
+      </div>
+      <nav class="rodape__col" aria-label="Empresa">
+        <h5>Empresa</h5>
+        <ul>
+          <li><a href="#empresa">Sobre nós</a></li>
+          <li><a href="#processo">Como trabalhamos</a></li>
+          <li><a href="#rede">Nossa sede</a></li>
+          <li><a href="#produtos">Ofertas</a></li>
+        </ul>
+      </nav>
+      <nav class="rodape__col" aria-label="Produtos">
+        <h5>Produtos</h5>
+        <ul>
+          <li><a href="#produtos">Soja</a></li>
+          <li><a href="#produtos">Milho</a></li>
+          <li><a href="#produtos">Sorgo e milheto</a></li>
+          <li><a href="#produtos">Feijão</a></li>
+          <li><a href="#produtos">Fertilizantes</a></li>
+        </ul>
+      </nav>
+      <nav class="rodape__col" aria-label="Contato">
+        <h5>Contato</h5>
+        <ul>
+          <li><a href="#" data-evento="destino" data-origem="rodape">WhatsApp da mesa</a></li>
+          <li><a href="tel:+556699155742">+55 (66) 99915-5742</a></li>
+          <li>Sinop · MT</li>
+          <li><a href="#" data-evento="area-restrita" data-origem="rodape">Área restrita (SGC)</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="rodape__legal">
+      <span>© 2026 Agrosementes. Todos os direitos reservados.</span>
+      <span>Cotações para referência. Não constituem oferta.</span>
+    </div>
+    <div class="rodape__wordmark" aria-hidden="true">agrosementes</div>
+  </div>
+</footer>
+<!-- ===== fim da seção: rodape ===== -->
+
+<!-- efeito: painel-da-mesa -->
+<div class="mesa" data-mesa hidden>
+  <div class="mesa__veu" data-mesa-fechar></div>
+  <aside class="mesa__painel" role="dialog" aria-modal="true" aria-labelledby="mesa-titulo">
+    <header class="mesa__topo">
+      <div class="mesa__topo-texto">
+        <span class="mesa__olho">Mesa de neg&oacute;cios</span>
+        <h2 id="mesa-titulo">Monte o seu pedido</h2>
+        <p>Leva menos de um minuto. A mensagem chega pronta no WhatsApp da mesa, com tudo o que voc&ecirc; escolher aqui.</p>
+      </div>
+      <button type="button" class="mesa__fechar" data-mesa-fechar aria-label="Fechar o painel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="mesa__corpo" data-lenis-prevent>
+      <section class="mesa__grupo">
+        <h3><i>01</i> Voc&ecirc; quer</h3>
+        <div class="mesa__opcoes" data-mesa-campo="intencao" role="group" aria-label="O que voc&ecirc; quer fazer">
+          <button type="button" class="mesa__opcao" data-valor="vender" aria-pressed="true"><b>Vender</b><span>tenho produto</span></button>
+          <button type="button" class="mesa__opcao" data-valor="comprar" aria-pressed="false"><b>Comprar</b><span>preciso de produto</span></button>
+        </div>
+      </section>
+
+      <section class="mesa__grupo">
+        <h3><i>02</i> O produto</h3>
+        <div class="mesa__pills" data-mesa-campo="produto" role="group" aria-label="Produto">
+          <button type="button" class="pill" data-valor="Soja" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.4 15.4c3.6-7.6 9.4-10 13.8-10 .2 4.2-2 10-9.8 12-2.9.7-4.6-.4-4-2Z"/><circle cx="9.1" cy="13" r="1.05"/><circle cx="12.6" cy="10.4" r="1.05"/><circle cx="16" cy="8" r="1.05"/></svg>Soja</button>
+          <button type="button" class="pill" data-valor="Milho" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 2.4 4.5 5.6 4.5 9 0 4.5-2 7.5-4.5 9-2.5-1.5-4.5-4.5-4.5-9C7.5 8.6 9 5.4 12 3Z"/><path d="M12 5.4v14M9.3 8.4h5.4M8.6 12h6.8M9.3 15.6h5.4"/></svg>Milho</button>
+          <button type="button" class="pill" data-valor="Sorgo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c-3 0-4.6-2-4.6-4.6S9 3.9 12 3.9s4.6 1.9 4.6 4.5S15 13 12 13Z"/><path d="M9.5 7.2h5M9.3 10.2h5.4"/></svg>Sorgo</button>
+          <button type="button" class="pill" data-valor="Milheto" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6"/><path d="M12 15c-1.7 0-2.7-1.5-2.7-4.3C9.3 7.3 10.6 3.6 12 3.6s2.7 3.7 2.7 7.1c0 2.8-1 4.3-2.7 4.3Z"/><path d="M12 5.4v9"/></svg>Milheto</button>
+          <button type="button" class="pill" data-valor="Feij&atilde;o" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="9.6" cy="9.8" rx="3.4" ry="2.3" transform="rotate(-32 9.6 9.8)"/><ellipse cx="14.4" cy="15" rx="3.4" ry="2.3" transform="rotate(-32 14.4 15)"/></svg>Feij&atilde;o</button>
+          <button type="button" class="pill" data-valor="Trigo mourisco" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-11"/><path d="M12 10 8.7 7.6 9.5 4l2.5 2 2.5-2 .8 3.6L12 10Z"/><path d="m12 14.4-3.3-2-.6-3.1M12 14.4l3.3-2 .6-3.1"/></svg>Trigo mourisco</button>
+          <button type="button" class="pill" data-valor="Farelo de soja" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.8 7.2h8.4l1.5 10.1a2 2 0 0 1-2 2.3H8.3a2 2 0 0 1-2-2.3L7.8 7.2Z"/><path d="M8.6 7.2c.4-1.9 1.7-3.2 3.4-3.2s3 1.3 3.4 3.2"/><path d="M10 12.6h4"/></svg>Farelo de soja</button>
+          <button type="button" class="pill" data-valor="&Oacute;leo de soja degomado" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6s5.6 6.1 5.6 9.7A5.6 5.6 0 0 1 12 18.9a5.6 5.6 0 0 1-5.6-5.6C6.4 9.7 12 3.6 12 3.6Z"/><path d="M9.6 13.6a2.5 2.5 0 0 0 2.4 2.4"/></svg>&Oacute;leo degomado</button>
+          <button type="button" class="pill" data-valor="Sementes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-6.6"/><path d="M12 14.4c0-3.1 2.3-5.2 5.4-5.2 0 3.1-2.3 5.2-5.4 5.2Z"/><path d="M12 14.4c0-2.7-2-4.6-4.7-4.6 0 2.7 2 4.6 4.7 4.6Z"/></svg>Sementes</button>
+          <button type="button" class="pill" data-valor="Fertilizantes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.8 7.2h8.4l1.5 10.1a2 2 0 0 1-2 2.3H8.3a2 2 0 0 1-2-2.3L7.8 7.2Z"/><path d="M8.6 7.2c.4-1.9 1.7-3.2 3.4-3.2s3 1.3 3.4 3.2"/><path d="M12 10.8v5M9.5 13.3h5"/></svg>Fertilizantes</button>
+        </div>
+        <div class="mesa__sublinha">
+          <span class="mesa__rotulo">Qualidade <em>opcional</em></span>
+          <div class="mesa__pills" data-mesa-campo="qualidade" role="group" aria-label="Qualidade">
+            <button type="button" class="pill" data-valor="Padr&atilde;o" aria-pressed="false">Padr&atilde;o</button>
+            <button type="button" class="pill" data-valor="Avariada" aria-pressed="false">Avariada</button>
+            <button type="button" class="pill" data-valor="Semente" aria-pressed="false">Semente</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="mesa__grupo">
+        <h3><i>03</i> Quanto e onde</h3>
+        <div class="mesa__duo">
+          <label class="mesa__campo">Volume
+            <span class="mesa__composto">
+              <input type="text" inputmode="numeric" data-mesa-volume placeholder="5.000">
+              <select data-mesa-unidade aria-label="Unidade do volume">
+                <option>sacas de 60 kg</option>
+                <option>sacas de 40 kg</option>
+                <option>toneladas</option>
+                <option>caminh&otilde;es</option>
+              </select>
+            </span>
+          </label>
+          <label class="mesa__campo">Cidade e estado
+            <input type="text" data-mesa-cidade placeholder="Sinop &ndash; MT">
+          </label>
+        </div>
+      </section>
+
+      <section class="mesa__grupo">
+        <h3><i>04</i> Entrega</h3>
+        <div class="mesa__duo">
+          <label class="mesa__campo">Quando
+            <select data-mesa-entrega>
+              <option>Imediata</option>
+              <option>Em at&eacute; 15 dias</option>
+              <option>Em at&eacute; 30 dias</option>
+              <option>A combinar</option>
+            </select>
+          </label>
+          <label class="mesa__campo">Frete
+            <select data-mesa-frete>
+              <option>A combinar</option>
+              <option>Por conta da Agrosementes</option>
+              <option>Por minha conta</option>
+            </select>
+          </label>
+        </div>
+        <label class="mesa__campo">Quer adiantar alguma coisa? <em>opcional</em>
+          <textarea data-mesa-obs rows="2" placeholder="Umidade, impureza, prazo de pagamento, local de carregamento&hellip;"></textarea>
+        </label>
+      </section>
+
+      <details class="mesa__previa">
+        <summary>Ver a mensagem que vai ser enviada</summary>
+        <p data-mesa-previa></p>
+      </details>
+    </div>
+
+    <footer class="mesa__rodape">
+      <a class="btn btn-principal mesa__enviar" href="#" data-mesa-enviar target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 1.67c2.2 0 4.27.86 5.83 2.42a8.2 8.2 0 0 1 2.41 5.82c0 4.54-3.7 8.24-8.25 8.24a8.23 8.23 0 0 1-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.26-8.24Zm-2.6 4.1c-.17-.38-.34-.39-.5-.4h-.43c-.15 0-.39.06-.6.28-.2.22-.78.77-.78 1.87s.8 2.17.91 2.32c.11.15 1.55 2.49 3.84 3.39 1.9.75 2.29.6 2.7.56.41-.04 1.33-.54 1.52-1.07.19-.53.19-.98.13-1.07-.05-.1-.2-.15-.42-.26-.22-.11-1.33-.66-1.53-.73-.21-.08-.36-.11-.5.1-.15.23-.58.74-.71.89-.13.15-.26.17-.48.06-.22-.11-.94-.35-1.79-1.11-.66-.59-1.11-1.32-1.24-1.54-.13-.22-.01-.34.1-.45.1-.1.22-.26.33-.39.11-.13.15-.22.22-.37.08-.15.04-.28-.02-.39-.06-.11-.5-1.21-.7-1.66Z"/></svg>
+        Enviar para a mesa
+      </a>
+      <a class="mesa__duvida" data-mesa-simples href="https://api.whatsapp.com/send?phone=556699155742&amp;text=Ol%C3%A1%2C%20estou%20vindo%20do%20site%20e%20queria%20ter%20mais%20informa%C3%A7%C3%B5es.%20" target="_blank" rel="noopener noreferrer">Tirar d&uacute;vidas agora</a>
+    </footer>
+  </aside>
+</div>
+<!-- fim do efeito: painel-da-mesa -->
+</body>
+</html>
