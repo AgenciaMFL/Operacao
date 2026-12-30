@@ -167,7 +167,7 @@ body.vendo>:not(#folha):not(#toast){display:none!important}
  .gcab,.glin{display:grid;grid-template-columns:62px repeat(4,minmax(0,1fr));gap:8px;padding:4px 12px}
  .gcab{background:var(--esc);color:#fff;font-weight:700;font-size:17px;text-align:center;padding-block:17px;margin-bottom:8px}
  .gdia,.cel{border:1.5px solid var(--linha);border-radius:var(--r);background:#fff;min-height:72px}
- .gdia{font-weight:700;line-height:1.3;padding:0}.gdia b{display:block;font-size:18px}.gdia:hover{background:var(--claro)}.gdia.hj{background:var(--med);border-color:var(--med);color:#fff}
+ .gdia{font-weight:700;font-size:17px;padding:0}.gdia:hover{background:var(--claro)}.gdia.hj{background:var(--med);border-color:var(--med);color:#fff}
  .cel{display:flex;flex-direction:column;overflow:hidden}
  .cel>button{flex:1;display:flex;align-items:center;gap:9px;border:0;background:none;padding:5px;text-align:left;font-size:15px;line-height:1.25}.cel>button+button{border-top:1px solid var(--linha)}
  .cel>button:hover{background:var(--claro)}.cel>.so{padding-inline:14px}.cel span{overflow-wrap:anywhere}.cel small{display:block;color:var(--suave);font-size:13px}

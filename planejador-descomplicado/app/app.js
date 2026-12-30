@@ -121,7 +121,7 @@ function vistaDia(dif, hoje) {
       || `<button class="ref nada" data-a="nova" data-dia="${dia}" data-tipo="${t.id}" data-k="a${t.id}" aria-label="Adicionar ${t.nome.toLowerCase()}"><span><b>${t.nome}</b>Nenhuma refeição adicionada.</span><em>Adicionar</em></button>`).join('')}`;
 }
 function vistaSemana(dif, hoje) {
-  return `<div class="grade"><div class="gcab"><span></span>${N.TIPOS.map(t => `<span>${t.nome.replace(' da tarde', '')}</span>`).join('')}</div>${N.DIAS.map((n, i) => `<div class="glin"><button class="gdia ${!dif && i === hoje ? 'hj' : ''}" data-a="abreDia" data-v="${i}" aria-label="Ver ${DIA_LONGO(i)}">${n.slice(0, 3)}<b>${N.data(N.somaDias(sem, i)).getDate()}</b></button>${N.TIPOS.map(t => {
+  return `<div class="grade"><div class="gcab"><span></span>${N.TIPOS.map(t => `<span>${t.nome.replace(' da tarde', '')}</span>`).join('')}</div>${N.DIAS.map((n, i) => `<div class="glin"><button class="gdia ${!dif && i === hoje ? 'hj' : ''}" data-a="abreDia" data-v="${i}" aria-label="Ver ${DIA_LONGO(i)}">${n.slice(0, 3)}</button>${N.TIPOS.map(t => {
     const l = noTipo(i, t.id);
     return l.length ? `<div class="cel">${l.map(r => { const f = foto(r.nome); return `<button class="${f ? '' : 'so'}" data-a="opcoes" data-id="${esc(r.id)}" data-k="o${esc(r.id)}">${f}<span>${esc(r.nome)}${exemplo ? '<small>exemplo</small>' : ''}</span></button>`; }).join('')}</div>`
       : `<button class="cel nova" data-a="nova" data-dia="${i}" data-tipo="${t.id}" data-k="a${i}${t.id}" aria-label="Adicionar ${t.nome.toLowerCase()} de ${n.toLowerCase()}">${ic('mais')}</button>`;
