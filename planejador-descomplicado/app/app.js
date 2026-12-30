@@ -10,7 +10,7 @@ const copia = o => JSON.parse(JSON.stringify(o));
 
 /* ================= estado e gravação ================= */
 let dados = { semanas: {} }, exemplo = null, semanaAntes = null;
-let sem = N.segunda(), dia = N.diaSemana(), aba = 'semana', catAberta = null;
+let sem = N.segunda(), dia = N.diaSemana(), aba = 'semana', verSt = 'comprar', visao = 'semana';
 let hojeVisto = N.chave(new Date());
 const chaveLocal = () => Nuvem.ativa ? 'pd:dados:' + Nuvem.sessao.id : 'pd:dados:demo';
 
@@ -102,61 +102,72 @@ const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const nomeTipo = t => N.TIPOS.find(x => x.id === t).nome;
 const ordenar = l => l.sort((a, b) => a.ordem - b.ordem);
 const noTipo = (d, t) => ordenar(refeicoes().filter(r => r.dia === d && r.tipo === t));
-const cartao = r => `<div class="ref"><button class="nome" data-a="editar" data-id="${esc(r.id)}" data-k="e${esc(r.id)}">${esc(r.nome)}${exemplo ? '<small>exemplo</small>' : r.ing?.length && !largo.matches ? `<small>${plural(r.ing.length, 'ingrediente', 'ingredientes')}</small>` : ''}</button>
-  <button class="ic" data-a="opcoes" data-id="${esc(r.id)}" data-k="o${esc(r.id)}" aria-label="Opções de ${esc(r.nome)}">${ic('pontos')}</button></div>`;
+// Fotos: a do catálogo tem prioridade; as demais só entram quando o nome da refeição combina.
+const FOTOS = [['frango legume', 'frango-legumes'], ['crepioca', 'crepioca'], ['omelete', 'omelete'], ['iogurte', 'iogurte'], ['panqueca banana', 'panqueca-banana']];
+const FOTO_CAT = Object.fromEntries(CAT.filter(r => r.foto).map(r => [N.normal(r.nome), r.foto]));
+function foto(nome) {
+  const n = N.normal(nome), p = n.split(' '), f = FOTOS.find(([t]) => t.split(' ').every(w => p.includes(w)));
+  const src = FOTO_CAT[n] || (f && `fotos/${f[1]}.jpg`);
+  return src ? `<img class="foto" src="${esc(src)}" alt="" loading="lazy">` : '';
+}
+const DIA_LONGO = i => N.DIAS[i] + (i < 5 ? '-feira' : '');
+const press = v => `aria-pressed="${!!v}"`;
 
+function vistaDia(dif, hoje) {
+  return `<div class="dias" role="group" aria-label="Dias da semana">${N.DIAS.map((n, i) => { const q = refeicoes().filter(r => r.dia === i).length, d = N.somaDias(sem, i); return `<button data-a="dia" data-v="${i}" data-k="d${i}" class="${!dif && i === hoje ? 'hj' : ''}" ${press(i === dia)} aria-label="${DIA_LONGO(i)}, ${N.curta(d)}, ${plural(q, 'refeição', 'refeições')}">${n.slice(0, 3)}<b>${N.data(d).getDate()}</b><i>${'<u></u>'.repeat(Math.min(q, 4))}</i></button>`; }).join('')}</div>
+    <h3 class="dia-nome">${DIA_LONGO(dia)}${!dif && dia === hoje ? '<span>hoje</span>' : ''}</h3>
+    ${N.TIPOS.map(t => noTipo(dia, t.id).map(r => `<div class="ref"><button class="abre" data-a="editar" data-id="${esc(r.id)}" data-k="e${esc(r.id)}">${foto(r.nome) || `<span class="foto sem">${ic('prato')}</span>`}<span>${t.nome}${exemplo ? ' (exemplo)' : ''}<b>${esc(r.nome)}</b></span></button>
+      <button class="ic" data-a="opcoes" data-id="${esc(r.id)}" data-k="o${esc(r.id)}" aria-label="Opções de ${esc(r.nome)}">${ic('pontos')}</button></div>`).join('')
+      || `<button class="ref nada" data-a="nova" data-dia="${dia}" data-tipo="${t.id}" data-k="a${t.id}" aria-label="Adicionar ${t.nome.toLowerCase()}"><span><b>${t.nome}</b>Nenhuma refeição adicionada.</span><em>Adicionar</em></button>`).join('')}`;
+}
+function vistaSemana(dif, hoje) {
+  return `<div class="grade"><div class="gcab"><span></span>${N.TIPOS.map(t => `<span>${t.nome.replace(' da tarde', '')}</span>`).join('')}</div>${N.DIAS.map((n, i) => `<div class="glin"><button class="gdia ${!dif && i === hoje ? 'hj' : ''}" data-a="abreDia" data-v="${i}" aria-label="Ver ${DIA_LONGO(i)}">${n.slice(0, 3)}<b>${N.data(N.somaDias(sem, i)).getDate()}</b></button>${N.TIPOS.map(t => {
+    const l = noTipo(i, t.id);
+    return l.length ? `<div class="cel">${l.map(r => { const f = foto(r.nome); return `<button class="${f ? '' : 'so'}" data-a="opcoes" data-id="${esc(r.id)}" data-k="o${esc(r.id)}">${f}<span>${esc(r.nome)}${exemplo ? '<small>exemplo</small>' : ''}</span></button>`; }).join('')}</div>`
+      : `<button class="cel nova" data-a="nova" data-dia="${i}" data-tipo="${t.id}" data-k="a${i}${t.id}" aria-label="Adicionar ${t.nome.toLowerCase()} de ${n.toLowerCase()}">${ic('mais')}</button>`;
+  }).join('')}</div>`).join('')}</div>`;
+}
 function desenhar() {
   if ($('app').hidden) return;
-  const foco = document.activeElement?.dataset?.k, atual = N.segunda(), dif = Math.round((N.data(sem) - N.data(atual)) / 6048e5), hoje = N.diaSemana(), D = largo.matches;
-  $('faixa').innerHTML = exemplo ? `<div class="ex"><p><b>Semana de exemplo.</b> Mexa à vontade: nada aqui entra no seu planejamento.</p><button class="btn" data-a="sairEx">Voltar para a minha semana</button></div>` : '';
-  $('semana').innerHTML = `<button class="ic" data-a="sem" data-v="-1" data-k="s-" aria-label="Semana anterior" ${exemplo ? 'hidden' : ''}>${ic('esq')}</button>
-    <div class="rot"><b>${{ '-1': 'Semana passada', 0: 'Esta semana', 1: 'Próxima semana' }[dif] || 'Semana'}</b><span>${N.periodo(sem)}</span></div>
-    <button class="ic" data-a="sem" data-v="1" data-k="s+" aria-label="Próxima semana" ${exemplo ? 'hidden' : ''}>${ic('dir')}</button>
-    ${dif && !exemplo ? '<button class="hoje" data-a="hoje">Voltar para hoje</button>' : ''}
-    ${D ? `<button class="btn prim" data-a="nova">${ic('mais')}Adicionar refeição</button>` : ''}`;
-
+  const foco = document.activeElement?.dataset?.k, dif = Math.round((N.data(sem) - N.data(N.segunda())) / 6048e5), hoje = N.diaSemana(), D = largo.matches, L = aba === 'lista', e = exemplo ? 'disabled' : '';
+  const seta = (v, k, c = 'ic') => `<button class="${c}" data-a="sem" data-v="${v}" data-k="${k}${v}" aria-label="${v < 0 ? 'Semana anterior' : 'Próxima semana'}" ${e}>${ic(v < 0 ? 'esq' : 'dir')}</button>`;
+  const nav = k => D ? '' : `<div class="nav">${seta(-1, k)}<span class="pilula">${N.periodo(sem)}</span>${seta(1, k)}</div>${dif && !exemplo ? '<button class="link" data-a="hoje">Voltar para a semana atual</button>' : ''}`;
+  $('faixa').innerHTML = exemplo ? `<div class="ex"><p><b>Semana de exemplo.</b> Mexa à vontade: nada aqui entra no seu planejamento.</p><button class="btn sec" data-a="sairEx">Voltar para a minha semana</button></div>` : '';
+  $('cabeca').innerHTML = D ? `<div class="tit"><div><h2>${L ? 'Lista de compras' : 'Minha semana'}</h2><p>${N.periodo(sem)}</p></div>${L ? '' : `<button class="btn" data-a="nova">${ic('mais')}Adicionar refeição</button>`}</div>
+    <div class="ferr">${seta(-1, 'f', 'q')}<button class="q" data-a="hoje" ${e}>Hoje</button>${seta(1, 'f', 'q')}${L ? '' : `<i></i><div class="seg" role="group" aria-label="Visualização"><button data-a="visao" data-v="semana" ${press(visao === 'semana')}>Semana</button><button data-a="visao" data-v="dia" ${press(visao === 'dia')}>Dia</button></div>`}</div>` : '';
   const nunca = !exemplo && !Object.values(dados.semanas).some(s => N.vivos(s.refeicoes).length || N.vivos(s.itens).length);
-  const ini = nunca ? `<div class="ini"><b>Comece pelo que mais aperta</b><p>Planeje só as refeições que precisa resolver. Dois ou três jantares já ajudam.</p><button class="btn sec" data-a="verEx">Ver uma semana de exemplo</button></div>` : '';
-  const pe = `<div class="rodape"><button class="btn sec" data-a="folha">${ic('imp')}Imprimir ou salvar PDF</button>${nunca || exemplo ? '' : '<button class="btn sec" data-a="verEx">Ver semana de exemplo</button>'}</div>`;
-  $('painel-semana').innerHTML = ini + (D ? `<div class="grade"><div class="cb"></div>${N.TIPOS.map(t => `<div class="cb">${t.nome}</div>`).join('')}${N.DIAS.map((n, i) => {
-    const h = !dif && i === hoje ? ' hj' : '';
-    return `<div class="dd${h}">${n}<span>${N.curta(N.somaDias(sem, i))}${h ? ', hoje' : ''}</span></div>` + N.TIPOS.map(t => `<div class="cel${h}">${noTipo(i, t.id).map(cartao).join('')}<button class="add" data-a="nova" data-dia="${i}" data-tipo="${t.id}" data-k="a${i}${t.id}" aria-label="Adicionar ${t.nome.toLowerCase()} de ${n.toLowerCase()}">${ic('mais')}</button></div>`).join('');
-  }).join('')}</div>` : `<div class="dias" role="group" aria-label="Dias da semana">${N.DIAS.map((n, i) => { const q = refeicoes().filter(r => r.dia === i).length; return `<button data-a="dia" data-v="${i}" data-k="d${i}" class="${!dif && i === hoje ? 'hj' : ''}" aria-pressed="${i === dia}" aria-label="${n}, ${N.curta(N.somaDias(sem, i))}, ${plural(q, 'refeição', 'refeições')}">${n.slice(0, 3)}<b>${N.data(N.somaDias(sem, i)).getDate()}</b><i style="--n:${Math.min(q, 4) * 6}px"></i></button>`; }).join('')}</div>
-    <div class="dia-nome"><h2>${N.DIAS[dia]}</h2><span>${!dif && dia === hoje ? 'hoje, ' : ''}${N.curta(N.somaDias(sem, dia))}</span></div>
-    ${N.TIPOS.map(t => `<div class="tipo"><button class="abre" data-a="nova" data-dia="${dia}" data-tipo="${t.id}" data-k="a${t.id}" aria-label="Adicionar ${t.nome.toLowerCase()}">${t.nome}<span>${ic('mais')}</span></button>${noTipo(dia, t.id).map(cartao).join('')}</div>`).join('')}`) + pe;
-
+  $('painel-semana').innerHTML = (D ? '' : `<h2>Minha semana</h2>${nav('s')}`)
+    + (nunca ? `<div class="ini"><p><b>Comece pelo que mais aperta.</b> Dois ou três jantares já ajudam.</p><button class="btn sec" data-a="verEx">Ver exemplo</button></div>` : '')
+    + (D && visao === 'semana' ? vistaSemana(dif, hoje) : vistaDia(dif, hoje))
+    + `<div class="rodape"><button class="link" data-a="folha">${ic('imp')}Imprimir ou salvar PDF</button>${nunca || exemplo ? '' : '<button class="link" data-a="verEx">Ver semana de exemplo</button>'}</div>`;
+  $('nav-lista').innerHTML = nav('l');
   desenharLista();
   for (const b of document.querySelectorAll('.abas button')) b.setAttribute('aria-pressed', b.dataset.v === aba);
-  $('painel-semana').hidden = !D && aba !== 'semana'; $('painel-lista').hidden = !D && aba !== 'lista';
+  $('app').dataset.aba = aba; $('acao').hidden = L;
   if (foco) document.querySelector(`[data-k="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true });
 }
 
-const fichasCat = (sel, a, id = '') => `<div class="fichas">${N.CATEGORIAS.map(c => `<button type="button" data-a="${a}" data-id="${esc(id)}" data-v="${c}" aria-pressed="${c === sel}">${c}</button>`).join('')}</div>`;
+const fichasCat = (sel, a) => `<div class="fichas">${N.CATEGORIAS.map(c => `<button type="button" data-a="${a}" data-v="${c}" ${press(c === sel)}>${c}</button>`).join('')}</div>`;
 function linhaItem(i) {
-  const c = i.st === 'comprar', de = i.src.map(s => refeicao(s)).filter(r => r && !r.x).map(r => r.nome), id = esc(i.id), nm = esc(i.nome);
-  return `<li class="item ${esc(i.st)}"><div><button class="mk" data-a="marca" data-id="${id}" data-k="m${id}" aria-label="${c ? `Marcar ${nm} como comprado` : `Voltar ${nm} para a comprar`}"><span>${ic('ok')}</span></button>
-    <button class="nome" data-a="item" data-id="${id}" data-k="i${id}">${nm}${N.fmtQtd(i) || de.length ? `<small>${esc([N.fmtQtd(i), c && de.length ? 'para ' + [...new Set(de)].join(', ') : ''].filter(Boolean).join(' · '))}</small>` : ''}</button>
-    ${c ? `<button class="casa" data-a="tenho" data-id="${id}" aria-label="Já tenho ${nm} em casa"><em>Já </em>tenho</button><button class="ic" data-a="cat" data-id="${id}" data-k="c${id}" aria-expanded="${catAberta === i.id}" aria-label="Mudar categoria de ${nm}">${ic('tag')}</button>`
-      : `<button class="casa" data-a="marca" data-id="${id}">Desfazer</button>`}</div>${c && catAberta === i.id ? fichasCat(i.cat, 'mudaCat', i.id) : ''}</li>`;
+  const c = i.st === 'comprar', id = esc(i.id), nm = esc(i.nome);
+  return `<li class="item ${esc(i.st)}"><button class="mk" data-a="marca" data-id="${id}" data-k="m${id}" aria-label="${c ? `Marcar ${nm} como comprado` : `Voltar ${nm} para a comprar`}"><span>${ic('ok')}</span></button>
+    <button class="nome" data-a="item" data-id="${id}" data-k="i${id}"><span>${nm}</span><small>${esc(N.fmtQtd(i))}</small></button>
+    <button class="ic" data-a="item" data-id="${id}" data-k="p${id}" aria-label="Opções de ${nm}">${ic('pontos')}</button></li>`;
 }
 function desenharLista() {
-  const L = itens(), a = L.filter(i => i.st === 'comprar'), t = L.filter(i => i.st === 'tenho'), f = L.filter(i => i.st === 'comprado');
-  $('badge').textContent = a.length || '';
-  $('conta').textContent = L.length ? (a.length ? `${plural(a.length, 'item', 'itens')} a comprar` : 'Tudo resolvido') : '';
-  const total = a.length + f.length, bloco = (nome, l, extra) => l.length ? `<h3 class="sec-t">${nome} <span>${l.length}</span></h3>${extra || `<ul class="itens">${l.sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR')).map(linhaItem).join('')}</ul>`}` : '';
-  $('lista').innerHTML = (!L.length ? `<div class="vazio"><b>Sua lista está vazia</b><p>Adicione um item acima ou inclua ingredientes ao anotar uma refeição.</p></div>` : '')
-    + (f.length ? `<div class="prog" role="img" aria-label="${f.length} de ${total} comprados"><i style="width:${f.length / total * 100}%"></i></div>` : '')
-    + bloco('A comprar', a, N.porCategoria(a).map(([c, l]) => `<h4 class="cat">${c}</h4><ul class="itens">${l.map(linhaItem).join('')}</ul>`).join(''))
-    + (L.length && !a.length ? `<div class="vazio"><b>Nada a comprar</b><p>Todos os itens desta semana estão em casa ou no carrinho.</p></div>` : '')
-    + bloco('Já tenho em casa', t) + bloco('Comprado', f)
-    + (L.length ? `<div class="rodape">${largo.matches ? `<button class="btn" data-a="copiar" ${a.length ? '' : 'disabled'}>${ic('copia')}Copiar lista</button>` : `<button class="btn sec" data-a="folha">${ic('imp')}Imprimir ou salvar PDF</button>`}</div>` : '');
-  const p = $('principal'), li = aba === 'lista';
-  p.innerHTML = li ? `${ic('copia')}Copiar lista` : `${ic('mais')}Adicionar refeição`; p.dataset.a = li ? 'copiar' : 'nova'; p.disabled = li && !a.length;
+  const L = itens(), por = { comprar: [], tenho: [], comprado: [] }; for (const i of L) por[i.st].push(i);
+  const f = por.comprado.length, total = f + por.comprar.length, l = por[verSt];
+  $('progresso').innerHTML = `<p>${f} de ${plural(total, 'item comprado', 'itens comprados')}</p><div class="prog"><i style="width:${total ? f / total * 100 : 0}%"></i></div>`;
+  for (const b of $('seg-lista').children) { b.setAttribute('aria-pressed', b.dataset.v === verSt); b.title = plural(por[b.dataset.v].length, 'item', 'itens'); }
+  const vazio = !L.length ? ['Sua lista está vazia', 'Adicione um item acima ou inclua ingredientes ao anotar uma refeição.']
+    : { comprar: ['Nada a comprar', 'Todos os itens desta semana estão em casa ou no carrinho.'], tenho: ['Nada marcado aqui', 'Toque nos três pontos de um item e escolha “Já tenho em casa”.'], comprado: ['Nada comprado ainda', 'Marque o quadradinho do item quando colocar no carrinho.'] }[verSt];
+  $('lista').innerHTML = (l.length ? N.porCategoria(l).map(([c, x]) => `<section class="cat"><h3>${c}</h3><ul>${x.map(linhaItem).join('')}</ul></section>`).join('') : `<div class="vazio"><b>${vazio[0]}</b><p>${vazio[1]}</p></div>`)
+    + `<button class="btn sec largo" data-a="copiar" ${por.comprar.length ? '' : 'disabled'}>${ic('copia')}Copiar lista</button>${aba === 'lista' ? `<div class="rodape"><button class="link" data-a="folha">${ic('imp')}Imprimir ou salvar PDF</button></div>` : ''}`;
 }
 
 /* ================= janelas ================= */
 const D1 = $('dlg'), D2 = $('dlg2');
-function abrir(html) { D1.innerHTML = `<div class="dlg">${html}</div>`; if (!D1.open) D1.showModal(); D1.scrollTop = 0; }
+function abrir(html, cheio) { D1.className = cheio ? 'cheio' : ''; D1.innerHTML = `<div class="dlg">${html}</div>`; if (!D1.open) D1.showModal(); D1.scrollTop = 0; }
 const cab = t => `<header><h2>${esc(t)}</h2><button type="button" class="ic" data-a="fechar" aria-label="Fechar">${ic('x')}</button></header>`;
 function perguntar(html, botoes, colher = () => true) {
   return new Promise(ok => {
@@ -175,31 +186,28 @@ const fichasDia = (sel, multi) => `<div class="fichas" id="f-dia" ${multi ? 'dat
 const escolha = id => [...document.querySelectorAll(`#${id} [aria-pressed=true]`)].map(b => b.dataset.v);
 
 /* ---------- refeição ---------- */
-let ed = null; // rascunho aberto: {id, dia, novos:[]}
+let ed = null; // rascunho aberto: {id, linhas: [{nome, qtd (texto), cat}]}
+const opcoes = (l, sel) => l.map(([v, t]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${t}</option>`).join('');
 function janelaRefeicao(r, d, t) {
-  ed = { id: r?.id || null, dia: d, novos: [] };
+  ed = { id: r?.id || null, linhas: [{ nome: '', qtd: '' }] };
   const usados = [...new Set(Object.values(dados.semanas).flatMap(s => N.vivos(s.refeicoes)).map(x => x.nome))].slice(-60);
-  abrir(`${cab(r ? 'Editar refeição' : 'Nova refeição')}<form id="f-ref" autocomplete="off" class="dlg" style="padding:0">
-    <div><label class="campo" for="m-nome">O que vai ser?</label><input id="m-nome" list="usados" maxlength="120" placeholder="Ex.: Frango com legumes" value="${esc(r?.nome)}" enterkeyhint="done">
+  abrir(`<header class="volta"><button type="button" class="ic" data-a="fechar" aria-label="Voltar">${ic('esq')}</button><h2>${r ? 'Editar refeição' : 'Adicionar refeição'}</h2></header><form id="f-ref" autocomplete="off">
+    <label class="campo">Dia<select id="m-dia">${opcoes(N.DIAS.map((n, i) => [i, DIA_LONGO(i)]), d)}</select></label>
+    <label class="campo">Refeição<select id="m-tipo">${opcoes(N.TIPOS.map(x => [x.id, x.nome]), t)}</select></label>
+    <div><label class="campo">Nome da refeição<input id="m-nome" list="usados" maxlength="120" placeholder="Ex.: Frango com legumes" value="${esc(r?.nome)}" enterkeyhint="done"></label>
       <datalist id="usados">${usados.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
       <p class="erro" id="m-erro" role="alert"></p>
-      <div class="fichas" style="margin-top:8px">${ATALHOS.map(x => `<button type="button" data-a="atalho" data-v="${x}">${x}</button>`).join('')}</div></div>
+      <div class="fichas">${ATALHOS.map(x => `<button type="button" data-a="atalho" data-v="${x}">${x}</button>`).join('')}</div></div>
     ${CAT.length ? `<button type="button" class="btn sec" data-a="catalogo">Escolher receita do e-book</button><div id="cat-lista" hidden></div>` : ''}
-    ${r ? '' : `<div><h3>Dia</h3>${fichasDia(d)}</div>`}
-    <div><h3>Refeição</h3>${fichasTipo(t)}</div>
-    <div class="bloco"><h3>Adicionar ingredientes à lista</h3><p>Escreva um por vez ou separe por vírgula. Quantidade é opcional.</p>
-      <input id="g-nome" maxlength="400" placeholder="Ex.: 500 g de frango, cebola" aria-label="Ingrediente" enterkeyhint="next">
-      <div class="linha extra"><label>Quantidade<input id="g-qtd" inputmode="decimal" maxlength="9" placeholder="opcional"></label><label>Unidade<select id="g-un">${opUn()}</select></label></div>
-      <button type="button" class="btn sec largo" data-a="ingMais" style="margin-top:8px">${ic('mais')}Incluir ingrediente</button>
-      <ul class="ings" id="g-lista"></ul></div>
-    <div class="pe"><button class="btn" id="m-salvar">Salvar refeição</button></div></form>`);
+    <section class="cat ings"><h3>Ingredientes para a lista</h3><div id="g-lista"></div>
+      <button type="button" class="link" data-a="ingMais">${ic('mais')}Adicionar ingrediente</button></section>
+    <div class="pe"><button class="btn largo" id="m-salvar">Salvar refeição</button></div></form>`, true);
   desenharIngs(); if (!r && matchMedia('(pointer:fine)').matches) $('m-nome').focus();
 }
 function desenharIngs() {
   const ja = (ed.id && refeicao(ed.id)?.ing) || [];
-  $('g-lista').innerHTML = ed.novos.map((g, i) => `<li><span>${esc(g.nome)} <small>${esc(N.fmtQtd(g))}</small></span><button type="button" class="ic" data-a="ingMenos" data-v="${i}" aria-label="Tirar ${esc(g.nome)}">${ic('x')}</button></li>`).join('')
-    + ja.map(g => `<li><span>${esc(g.nome)} <small>${esc(N.fmtQtd(g))}</small></span><small>enviado à lista</small></li>`).join('');
-  $('m-salvar').textContent = ed.novos.length ? `Salvar e enviar ${plural(ed.novos.length, 'ingrediente', 'ingredientes')}` : 'Salvar refeição';
+  $('g-lista').innerHTML = ja.map(g => `<p class="ja"><span>${esc(g.nome)} ${esc(N.fmtQtd(g))}</span><small>já enviado</small></p>`).join('')
+    + ed.linhas.map((g, i) => `<div class="ing"><input id="g-n${i}" data-g="${i}" data-c="nome" maxlength="400" placeholder="Ingrediente" aria-label="Ingrediente ${i + 1}" value="${esc(g.nome)}" enterkeyhint="next"><input id="g-q${i}" data-g="${i}" data-c="qtd" maxlength="24" placeholder="Ex.: 2 un." aria-label="Quantidade do ingrediente ${i + 1}, opcional" value="${esc(g.qtd)}" enterkeyhint="next"><button type="button" class="ic" data-a="ingMenos" data-v="${i}" aria-label="Tirar ingrediente ${i + 1}">${ic('x')}</button></div>`).join('');
 }
 // Lê nome + quantidade + unidade de um trio de campos. Devolve null se a quantidade for inválida.
 function lerCampos(p) {
@@ -210,10 +218,17 @@ function lerCampos(p) {
   if (l.length === 1 && (q || un)) { if (q) l[0].qtd = qtd; if (un) l[0].un = un; if (l[0].un && l[0].qtd == null) l[0].qtd = 1; }
   return l;
 }
-function incluirIng() {
-  const l = lerCampos('g'); if (!l) return false;
-  ed.novos.push(...l); $('g-nome').value = $('g-qtd').value = $('g-un').value = '';
-  desenharIngs(); return true;
+function lerLinhas() {
+  const r = [];
+  for (const [i, g] of ed.linhas.entries()) {
+    const q = N.lerQtd(g.qtd), nome = g.nome.trim();
+    if (!q || (q.qtd && !nome)) { const c = $((q ? 'g-n' : 'g-q') + i); c.focus(); toast(q ? 'Escreva o nome do ingrediente' : 'Quantidade não reconhecida. Use algo como 500 g, 2 un. ou 1 pacote.'); return null; }
+    if (!nome) continue;
+    // Um nome com vírgulas vira vários ingredientes; a quantidade do campo vale quando é um só.
+    const l = N.lerVarios(nome); if (l.length === 1 && q.qtd) Object.assign(l[0], q);
+    r.push(...l.map(x => ({ ...x, ...(g.cat ? { cat: g.cat } : {}) })));
+  }
+  return r;
 }
 let ocupado = false;
 async function salvarRefeicao(nomeAtalho) {
@@ -221,15 +236,15 @@ async function salvarRefeicao(nomeAtalho) {
   if (nomeAtalho) $('m-nome').value = nomeAtalho;
   const nome = $('m-nome').value.trim();
   if (!nome) { $('m-erro').textContent = 'Escreva o nome da refeição.'; $('m-nome').focus(); return; }
-  if (!incluirIng()) return;
+  const n = lerLinhas(); if (!n) return;
   ocupado = true;
   try {
-    const tipo = escolha('f-tipo')[0], d = ed.id ? refeicao(ed.id).dia : +escolha('f-dia')[0], id = ed.id || uid(), n = ed.novos;
+    const tipo = $('m-tipo').value, d = +$('m-dia').value, id = ed.id || uid();
     // Ingredientes primeiro: cancelar o aviso de repetidos volta ao formulário sem perder nada.
     if (n.length && !await adicionar(n, id)) return;
     const velha = ed.id ? refeicao(ed.id) : { id, ordem: Date.now(), ing: [] };
     por('refeicoes', { ...velha, nome, tipo, dia: d, ing: [...(velha.ing || []), ...n] });
-    if (!ed.id) dia = d;
+    dia = d;
     D1.close(); salvar(); desenhar();
     toast(n.length ? `Refeição salva. ${plural(n.length, 'ingrediente foi', 'ingredientes foram')} para a lista.` : 'Refeição salva');
   } finally { ocupado = false; }
@@ -242,10 +257,13 @@ function desenharCatalogo(q = '') {
 /* ---------- item ---------- */
 function janelaItem(i) {
   ed = { item: i.id };
-  abrir(`${cab('Editar item')}<form id="f-item" autocomplete="off" class="dlg" style="padding:0">
-    <div><label class="campo" for="e-nome">Nome</label><input id="e-nome" maxlength="120" value="${esc(i.nome)}"><p class="erro" id="e-erro" role="alert"></p></div>
-    <div class="linha extra" style="margin:0"><label>Quantidade<input id="e-qtd" inputmode="decimal" maxlength="9" placeholder="opcional" value="${i.qtd == null ? '' : esc(String(i.qtd).replace('.', ','))}"></label><label>Unidade<select id="e-un">${opUn(i.un)}</select></label></div>
-    <div id="e-cat"><h3>Categoria</h3>${fichasCat(i.cat, 'ficha')}</div>
+  const de = [...new Set(i.src.map(refeicao).filter(r => r && !r.x).map(r => r.nome))], c = i.st === 'comprar';
+  abrir(`${cab(i.nome)}${de.length ? `<p>Para ${esc(de.join(', '))}</p>` : ''}
+    <button class="btn sec" data-a="${c ? 'tenho' : 'marca'}" data-id="${esc(i.id)}">${c ? 'Já tenho em casa' : 'Voltar para “A comprar”'}</button>
+    <form id="f-item" autocomplete="off">
+    <div id="e-cat"><h3>Categoria</h3>${fichasCat(i.cat, 'mudaCat')}</div>
+    <div><label class="campo">Nome<input id="e-nome" maxlength="120" value="${esc(i.nome)}"></label><p class="erro" id="e-erro" role="alert"></p></div>
+    <div class="linha extra"><label>Quantidade<input id="e-qtd" inputmode="decimal" maxlength="9" placeholder="opcional" value="${i.qtd == null ? '' : esc(String(i.qtd).replace('.', ','))}"></label><label>Unidade<select id="e-un">${opUn(i.un)}</select></label></div>
     <div class="pe"><button class="btn">Salvar item</button><button type="button" class="btn perigo" data-a="apagaItem" data-id="${esc(i.id)}">Remover da lista</button></div></form>`);
 }
 
@@ -253,8 +271,8 @@ function janelaItem(i) {
 function abrirFolha() {
   const L = itens(), a = L.filter(i => i.st === 'comprar'), t = L.filter(i => i.st === 'tenho');
   $('folha').innerHTML = `<div class="folha-ac">${naPrevia() ? '' : `<button class="btn" data-a="imprimir">${ic('imp')}Imprimir</button>`}<button class="btn ${naPrevia() ? '' : 'sec'}" data-a="pdf">Baixar PDF</button><button class="btn sec" data-a="fechaFolha">Voltar</button></div>
-  <article class="a4"><header><h2>Planejador Descomplicado</h2><span>Semana de ${N.periodoNum(sem)}${exemplo ? ' (exemplo)' : ''}</span></header>
-    <h3>Cardápio</h3><div class="rola"><table><thead><tr><th></th>${N.TIPOS.map(x => `<th>${x.nome}</th>`).join('')}</tr></thead><tbody>${N.DIAS.map((n, i) => `<tr><th>${n}</th>${N.TIPOS.map(x => `<td>${noTipo(i, x.id).map(r => esc(r.nome)).join('<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <article class="a4"><header><img src="icones/logo.png" alt="Receitas Descomplicadas"><h2>Planejador da semana</h2><span>${N.periodo(sem)}${exemplo ? ' (exemplo)' : ''}</span></header>
+    <h3>Cardápio</h3><div class="rola"><table><thead><tr><th></th>${N.TIPOS.map(x => `<th>${x.nome.replace(" da tarde", "")}</th>`).join('')}</tr></thead><tbody>${N.DIAS.map((n, i) => `<tr><th>${n}</th>${N.TIPOS.map(x => `<td>${noTipo(i, x.id).map(r => esc(r.nome)).join('<br>')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <h3>Lista de compras</h3>${a.length ? `<div class="cols">${N.porCategoria(a).map(([c, l]) => `<h4>${c}</h4><ul>${l.map(i => `<li><span>${esc(i.nome)}${i.qtd != null ? ` (${esc(N.fmtQtd(i))})` : ''}</span></li>`).join('')}</ul>`).join('')}</div>` : '<p>Nenhum item a comprar nesta semana.</p>'}
     ${t.length ? `<p class="casa-p">Já tenho em casa: ${esc(t.map(i => i.nome).join(', '))}</p>` : ''}</article>`;
   $('folha').hidden = false; document.body.classList.add('vendo'); scrollTo(0, 0);
@@ -281,27 +299,30 @@ async function copiarLista() {
 
 /* ================= exemplo ================= */
 function criarExemplo() {
-  const R = [[0, 'jantar', 'Frango com legumes', '500 g de frango, 2 cenouras, 1 brócolis, 1 cebola'], [1, 'almoco', 'Reaproveitar sobras', ''], [2, 'cafe', 'Iogurte com banana e aveia', '1 pote de iogurte, 3 bananas, aveia'],
-    [2, 'jantar', 'Omelete com salada', '6 ovos, 1 alface, 2 tomates'], [4, 'jantar', 'Macarrão com molho de tomate', '1 pacote de macarrão, 2 latas de molho de tomate, 100 g de queijo parmesão'], [5, 'almoco', 'Comer fora', '']];
+  const R = [[0, 'almoco', 'Frango com legumes', '500 g de frango, 2 cenouras, 1 brócolis'], [0, 'jantar', 'Crepioca de ricota', '100 g de ricota, 2 ovos, 1 pacote de goma de tapioca'], [1, 'cafe', 'Iogurte com frutas', '1 pote de iogurte, 1 bandeja de morangos'],
+    [1, 'jantar', 'Omelete de tomate', '3 tomates'], [3, 'cafe', 'Panqueca de banana', '3 bananas, aveia'], [4, 'jantar', 'Reaproveitar sobras', '']];
   const s = N.vazia(), agora = Date.now();
   R.forEach(([d, tipo, nome, ing], n) => {
     const l = N.lerVarios(ing), id = 'ex' + n; s.refeicoes[id] = { id, dia: d, tipo, nome: nome, ing: l, ordem: n, u: agora };
-    l.forEach((g, j) => { const i = `${id}i${j}`; s.itens[i] = { id: i, ...g, cat: N.categoria(g.nome), st: g.nome === 'Aveia' ? 'tenho' : g.nome === 'Ovos' ? 'comprado' : 'comprar', src: [id], u: agora }; });
+    l.forEach((g, j) => { const i = `${id}i${j}`; s.itens[i] = { id: i, ...g, cat: N.categoria(g.nome), st: g.nome === 'Aveia' ? 'tenho' : /Ovos|Iogurte/.test(g.nome) ? 'comprado' : 'comprar', src: [id], u: agora }; });
   });
   return s;
 }
 
 /* ================= ações ================= */
 const A = {
-  aba: d => { aba = d.v; catAberta = null; desenhar(); scrollTo(0, 0); },
-  sem: d => { sem = N.somaDias(sem, 7 * d.v); dia = sem === N.segunda() ? N.diaSemana() : 0; catAberta = null; desenhar(); },
+  aba: d => { aba = d.v; desenhar(); scrollTo(0, 0); },
+  sem: d => { sem = N.somaDias(sem, 7 * d.v); dia = sem === N.segunda() ? N.diaSemana() : 0; desenhar(); },
   hoje: () => { sem = N.segunda(); dia = N.diaSemana(); desenhar(); },
   dia: d => { dia = +d.v; desenhar(); },
+  abreDia: d => { dia = +d.v; visao = 'dia'; desenhar(); },
+  visao: d => { visao = d.v; desenhar(); },
+  verSt: d => { verSt = d.v; desenhar(); },
   nova: d => janelaRefeicao(null, d.dia ? +d.dia : dia, d.tipo || 'jantar'),
   editar: d => { const r = refeicao(d.id); r && !r.x && janelaRefeicao(r, r.dia, r.tipo); },
   opcoes: d => {
     const r = refeicao(d.id), b = (a, t, c = 'sec') => `<button class="btn ${c}" data-a="${a}" data-id="${esc(d.id)}">${t}</button>`;
-    abrir(`${cab(r.nome)}<p>${N.DIAS[r.dia]}, ${nomeTipo(r.tipo).toLowerCase()}</p><div class="acoes">${b('editar', 'Editar e adicionar ingredientes')}${b('mover', 'Mover para outro dia')}${b('repetir', 'Repetir em outro dia')}${b('remover', 'Remover refeição', 'perigo')}</div>`);
+    abrir(`${cab(r.nome)}<p>${N.DIAS[r.dia]}, ${nomeTipo(r.tipo).toLowerCase()}</p><div class="acoes">${b('editar', 'Editar e adicionar ingredientes')}<button class="btn sec" data-a="nova" data-dia="${r.dia}" data-tipo="${r.tipo}">Adicionar outra no mesmo horário</button>${b('mover', 'Mover para outro dia')}${b('repetir', 'Repetir em outro dia')}${b('remover', 'Remover refeição', 'perigo')}</div>`);
   },
   mover: d => { const r = refeicao(d.id); abrir(`${cab('Mover ' + r.nome)}<div><h3>Para qual dia?</h3>${fichasDia(r.dia)}</div><div><h3>Refeição</h3>${fichasTipo(r.tipo)}</div><div class="pe"><button class="btn" data-a="moverOk" data-id="${esc(r.id)}">Mover</button></div>`); },
   moverOk: d => {
@@ -329,24 +350,25 @@ const A = {
   fechar: () => fecharD1(),
   ficha: (d, b) => { const g = b.parentNode; if ('multi' in g.dataset) return b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); for (const o of g.children) o.setAttribute('aria-pressed', o === b); },
   atalho: d => { if (ed.id) { $('m-nome').value = d.v; } else salvarRefeicao(d.v); },
-  ingMais: () => { if (!$('g-nome').value.trim()) return $('g-nome').focus(); if (incluirIng()) $('g-nome').focus(); },
-  ingMenos: d => { ed.novos.splice(d.v, 1); desenharIngs(); },
+  ingMais: () => { let i = ed.linhas.findIndex(g => !g.nome.trim()); if (i < 0) { i = ed.linhas.push({ nome: '', qtd: '' }) - 1; desenharIngs(); } $('g-n' + i).focus(); },
+  ingMenos: d => { ed.linhas.splice(d.v, 1); if (!ed.linhas.length) ed.linhas.push({ nome: '', qtd: '' }); desenharIngs(); },
   catalogo: () => { const c = $('cat-lista'); c.hidden = !c.hidden; if (!c.hidden) { c.innerHTML = `<input id="c-busca" placeholder="Buscar receita" aria-label="Buscar receita"><div class="rec" id="c-res" style="margin-top:8px"></div>`; desenharCatalogo(); } },
   receita: d => {
     const r = CAT[d.v]; $('m-nome').value = r.nome; $('cat-lista').hidden = true;
-    ed.novos = (r.ingredientes || []).map(g => ({ nome: g.nome, qtd: N.numero(g.quantidade), un: g.unidade in N.UNIDADES ? g.unidade : (N.lerIngrediente(`1 ${g.unidade || ''} de x`).un || ''), cat: N.CATEGORIAS.includes(g.categoria) ? g.categoria : undefined }));
+    ed.linhas = (r.ingredientes || []).map(g => ({ nome: g.nome, qtd: [g.quantidade ?? '', g.unidade || ''].join(' ').trim().replace('.', ','), cat: N.CATEGORIAS.includes(g.categoria) ? g.categoria : undefined }));
+    if (!ed.linhas.length) ed.linhas.push({ nome: '', qtd: '' });
     desenharIngs();
   },
-  marca: d => { const i = item(d.id), c = i.st === 'comprar'; mudar(() => por('itens', { ...i, st: c ? 'comprado' : 'comprar' }), c ? `${i.nome}: comprado` : `${i.nome} voltou para a comprar`); },
-  tenho: d => { const i = item(d.id); mudar(() => por('itens', { ...i, st: 'tenho' }), `${i.nome}: já tem em casa`); },
-  cat: d => { catAberta = catAberta === d.id ? null : d.id; desenhar(); },
-  mudaCat: d => { catAberta = null; const i = item(d.id); mudar(() => por('itens', { ...i, cat: d.v }), `${i.nome} foi para ${d.v}`); },
+  marca: d => { D1.open && D1.close(); const i = item(d.id), c = i.st === 'comprar'; mudar(() => por('itens', { ...i, st: c ? 'comprado' : 'comprar' }), c ? `${i.nome}: comprado` : `${i.nome} voltou para a comprar`); },
+  tenho: d => { D1.close(); const i = item(d.id); mudar(() => por('itens', { ...i, st: 'tenho' }), `${i.nome}: já tem em casa`); },
+  // Um toque na categoria já salva o item, com o que mais tiver sido alterado.
+  mudaCat: (d, b) => { A.ficha(d, b); $('f-item').requestSubmit(); },
   item: d => janelaItem(item(d.id)),
   apagaItem: d => { D1.close(); const i = item(d.id); mudar(() => tirar('itens', i), `${i.nome} saiu da lista`); },
   copiar: copiarLista, folha: abrirFolha, imprimir: () => print(), pdf: (d, b) => baixarPdf(b),
   fechaFolha: () => { $('folha').hidden = true; document.body.classList.remove('vendo'); scrollTo(0, 0); },
-  verEx: () => { semanaAntes = [sem, dia]; sem = N.segunda(); dia = 0; exemplo = { semanas: { [sem]: criarExemplo() } }; aba = 'semana'; desenhar(); scrollTo(0, 0); },
-  sairEx: () => { exemplo = null; [sem, dia] = semanaAntes; $('toast').matches(':popover-open') && $('toast').hidePopover(); desenhar(); scrollTo(0, 0); },
+  verEx: () => { semanaAntes = [sem, dia]; sem = N.segunda(); dia = 0; exemplo = { semanas: { [sem]: criarExemplo() } }; aba = 'semana'; verSt = 'comprar'; desenhar(); scrollTo(0, 0); },
+  sairEx: () => { exemplo = null; [sem, dia] = semanaAntes; verSt = 'comprar'; $('toast').matches(':popover-open') && $('toast').hidePopover(); desenhar(); scrollTo(0, 0); },
   sair: async () => {
     status('Sincronizando…', true);
     const ok = await sync();
@@ -357,7 +379,7 @@ const A = {
 };
 // Fechar com algo digitado pede confirmação.
 async function fecharD1() {
-  const sujo = $('f-ref') && (ed.novos.length || $('g-nome').value.trim() || $('m-nome').value.trim() !== ((ed.id && refeicao(ed.id)?.nome) || ''));
+  const sujo = $('f-ref') && (ed.linhas.some(g => g.nome.trim() || g.qtd.trim()) || $('m-nome').value.trim() !== ((ed.id && refeicao(ed.id)?.nome) || ''));
   if (!sujo || await perguntar('<h2>Descartar o que você digitou?</h2>', [['', 'Continuar editando', ''], ['sim', 'Descartar', 'perigo']])) D1.close();
 }
 D1.addEventListener('cancel', e => { e.preventDefault(); fecharD1(); });
@@ -373,22 +395,23 @@ document.addEventListener('submit', async e => {
     if (!nome) return $('e-erro').textContent = 'Escreva o nome do item.';
     if (q && qtd == null) return $('e-erro').textContent = 'Use só números na quantidade, ex.: 1,5.';
     const cat = document.querySelector('#e-cat [aria-pressed=true]').dataset.v; D1.close();
-    mudar(() => por('itens', { ...i, nome, qtd: qtd ?? (un ? 1 : null), un, cat }), 'Item atualizado');
+    mudar(() => por('itens', { ...i, nome, qtd: qtd ?? (un ? 1 : null), un, cat }), cat !== i.cat ? `${nome} foi para ${cat}` : 'Item atualizado');
   }
   if (e.target.id === 'rapido' && !ocupado) {
     const l = lerCampos('r'); if (!l || !l.length) return $('r-nome').focus();
     if ($('r-cat').value) l.forEach(i => i.cat = $('r-cat').value);
     ocupado = true;
     try { if (!await adicionar(l, 'avulso')) return; } finally { ocupado = false; }
-    e.target.reset(); $('r-extra').hidden = true; salvar(); desenhar(); $('r-nome').focus(); toast(l.length > 1 ? `${l.length} itens adicionados` : `${l[0].nome} na lista`);
+    e.target.reset(); $('r-extra').hidden = true; verSt = 'comprar'; salvar(); desenhar(); $('r-nome').focus(); toast(l.length > 1 ? `${l.length} itens adicionados` : `${l[0].nome} na lista`);
   }
 });
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Enter' || !/^(g-nome|g-qtd)$/.test(e.target.id)) return;
-  e.preventDefault(); A.ingMais();
+  const g = e.target.dataset.g; if (e.key !== 'Enter' || g == null) return;
+  e.preventDefault(); if (e.target.dataset.c === 'nome') $('g-q' + g).focus(); else A.ingMais();
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'r-nome') $('r-extra').hidden = !e.target.value.trim();
+  if (e.target.dataset.g) ed.linhas[e.target.dataset.g][e.target.dataset.c] = e.target.value;
   if (e.target.id === 'c-busca') desenharCatalogo(e.target.value);
   if (e.target.id === 'm-nome') $('m-erro').textContent = '';
 });
@@ -404,7 +427,7 @@ document.addEventListener('visibilitychange', () => {
 function aviso() {
   const a = $('aviso');
   if (falhou) a.textContent = 'Este navegador bloqueou o armazenamento. O que você anotar some ao fechar a página.';
-  else if (!Nuvem.ativa) a.textContent = 'Modo demonstração: seus dados ficam salvos só neste aparelho, neste navegador.';
+  else if (!Nuvem.ativa) a.textContent = 'Demonstração: seus dados ficam só neste aparelho.';
   else if (Nuvem.sessao) a.innerHTML = `${esc(Nuvem.sessao.email)} <button data-a="sair">Sair</button>`;
   else a.textContent = '';
   a.hidden = !a.textContent;
@@ -472,7 +495,6 @@ if (Nuvem.ativa) {
 
 /* ================= início ================= */
 $('r-un').innerHTML = opUn(); $('r-cat').innerHTML = '<option value="">automática</option>' + N.CATEGORIAS.map(c => `<option>${c}</option>`).join('');
-if (CFG.logo) { const i = new Image(); i.alt = 'Receitas Descomplicadas'; i.onload = () => $('logo').replaceChildren(i); i.src = CFG.logo; }
 if (!Nuvem.ativa) { try { localStorage.setItem('pd:teste', '1'); localStorage.removeItem('pd:teste'); } catch { falhou = true; } abrirApp(); }
 else if (Nuvem.sessao) { if (Nuvem.sessao.liberado) abrirApp(); verificar(); }
 else telaEntrar();

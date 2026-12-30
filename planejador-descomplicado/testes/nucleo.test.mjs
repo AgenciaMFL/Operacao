@@ -8,6 +8,10 @@ test('lê ingredientes digitados', () => {
     ['1.500 g de carne', ['Carne', 1500, 'g']], ['pão de queijo', ['Pão de queijo', null, '']], ['1 dúzia de ovos', ['Ovos', 1, 'duzia']], ['2 maçãs', ['Maçãs', 2, '']], ['1 maço de couve', ['Couve', 1, 'maco']]]) eq.deepEqual(le(t), r, t);
   eq.deepEqual(N.lerVarios('1,5 kg de batata, alho; sal\nfeijão').map(i => i.nome), ['Batata', 'Alho', 'Sal', 'Feijão']);
 });
+test('campo de quantidade', () => {
+  for (const [t, q] of [['500 g', [500, 'g']], ['2 un.', [2, 'un']], ['3', [3, '']], ['1,5kg', [1.5, 'kg']], ['pacote', [1, 'pacote']], ['', [null, '']], ['1/2 xícara', [.5, 'xicara']]]) eq.deepEqual(Object.values(N.lerQtd(t)), q, t);
+  eq.equal(N.lerQtd('muito'), null); eq.equal(N.lerQtd('0'), null);
+});
 test('categorias', () => {
   for (const [n, c] of Object.entries({ Cebolas: 'Hortifruti', 'Peito de frango': 'Proteínas', Ovos: 'Proteínas', 'Leite condensado': 'Mercearia', Leite: 'Laticínios', 'Molho de tomate': 'Mercearia', Tomates: 'Hortifruti', 'Pão de queijo': 'Mercearia', 'Brócolis congelado': 'Congelados', Detergente: 'Outros', Limões: 'Hortifruti', Maçãs: 'Hortifruti', 'Queijo parmesão': 'Laticínios', Pães: 'Mercearia', 'Carne moída': 'Proteínas', Brócolis: 'Hortifruti', Feijões: 'Mercearia', Legumes: 'Hortifruti', 'Pimenta-do-reino': 'Mercearia', Macarrão: 'Mercearia', Arroz: 'Mercearia', 'Hambúrguer': 'Congelados' })) eq.equal(N.categoria(n), c, n);
 });

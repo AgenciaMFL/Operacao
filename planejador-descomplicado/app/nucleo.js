@@ -10,7 +10,7 @@ const Nucleo = (() => {
 
   // id: [singular, plural, apelidos aceitos ao digitar (sem acento)]
   const UNIDADES = {
-    un: ['un', 'un', 'un|und|unid|unidade|unidades'],
+    un: ['un.', 'un.', 'un|und|unid|unidade|unidades'],
     g: ['g', 'g', 'g|gr|grs|grama|gramas'],
     kg: ['kg', 'kg', 'kg|kgs|quilo|quilos|kilo|kilos'],
     ml: ['ml', 'ml', 'ml|mililitro|mililitros'],
@@ -39,7 +39,8 @@ const Nucleo = (() => {
   const segunda = (d = new Date()) => { const k = chave(d); return somaDias(k, -((d.getDay() + 6) % 7)); };
   const diaSemana = (d = new Date()) => (d.getDay() + 6) % 7;
   const curta = k => { const d = data(k); return `${d.getDate()} ${MESES[d.getMonth()]}`; };
-  const periodo = k => `${curta(k)} a ${curta(somaDias(k, 6))}`;
+  const LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const periodo = k => { const a = data(k), b = data(somaDias(k, 6)); return a.getMonth() === b.getMonth() ? `${a.getDate()} a ${b.getDate()} de ${LONGOS[b.getMonth()]}` : `${curta(k)} a ${curta(somaDias(k, 6))}`; };
   const periodoNum = k => { const f = x => { const d = data(x); return `${p2(d.getDate())}/${p2(d.getMonth() + 1)}`; }; return `${f(k)} a ${f(somaDias(k, 6))}`; };
 
   /* ---------- texto ---------- */
@@ -61,13 +62,21 @@ const Nucleo = (() => {
   };
   const arred = n => Math.round(n * 1000) / 1000;
   const fmtNum = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-  const fmtQtd = i => i.qtd == null ? '' : `${fmtNum(i.qtd)}${i.un ? ' ' + UNIDADES[i.un][i.qtd > 1 ? 1 : 0] : ''}`;
+  const fmtQtd = i => i.qtd == null ? '' : `${fmtNum(i.qtd)} ${UNIDADES[i.un || 'un'][i.qtd > 1 ? 1 : 0]}`;
 
   const APELIDOS = Object.entries(UNIDADES).flatMap(([id, u]) => u[2].split('|').map(a => [a, id])).sort((a, b) => b[0].length - a[0].length);
   const reUn = APELIDOS.map(a => a[0].replace(/[()]/g, '\\$&')).join('|');
   const reNum = '\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d*[½¼¾]|\\d+(?:[.,]\\d+)*';
-  const reInicio = new RegExp(`^(${reNum})\\s*(?:(${reUn})(?=\\s|$))?\\s*(?:d[eoa]s?\\s+)?(.+)$`);
-  const reFim = new RegExp(`^(.+?)[\\s:-]+(${reNum})\\s*(${reUn})?$`);
+  const reInicio = new RegExp(`^(${reNum})\\s*(?:(${reUn})\\.?(?=\\s|$))?\\s*(?:d[eoa]s?\\s+)?(.+)$`);
+  const reFim = new RegExp(`^(.+?)[\\s:-]+(${reNum})\\s*(${reUn})?\\.?$`);
+  const reQtd = new RegExp(`^(${reNum})?\\s*(${reUn})?\\.?$`);
+
+  // Campo único de quantidade: "500 g", "2", "pacote" -> {qtd, un}; null se não der para entender.
+  function lerQtd(txt) {
+    const t = semAcento(txt.trim()); if (!t) return { qtd: null, un: '' };
+    const m = t.match(reQtd), q = m && (m[1] ? numero(m[1]) : 1);
+    return q ? { qtd: q, un: m[2] ? APELIDOS.find(x => x[0] === m[2])[1] : '' } : null;
+  }
 
   // "500 g de frango", "frango 500g", "2 cebolas" -> {nome, qtd, un}
   function lerIngrediente(txt) {
@@ -149,6 +158,6 @@ const Nucleo = (() => {
   }
 
   return { DIAS, TIPOS, CATEGORIAS, UNIDADES, chave, data, somaDias, segunda, diaSemana, curta, periodo, periodoNum, semAcento, normal, maiuscula, numero, fmtNum, fmtQtd,
-    lerIngrediente, lerVarios, categoria, compativeis, somar, vivos, vazia, canon, mesclar, porCategoria, textoLista };
+    lerIngrediente, lerVarios, lerQtd, categoria, compativeis, somar, vivos, vazia, canon, mesclar, porCategoria, textoLista };
 })();
 if (typeof module !== 'undefined') module.exports = Nucleo;

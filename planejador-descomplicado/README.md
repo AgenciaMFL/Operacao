@@ -45,7 +45,8 @@ O código do app é público no navegador, como em todo site. O que fica protegi
 
 ## Logo e catálogo
 
-- Logo: salve em `app/icones/` e informe o caminho em `logo`, no `config.js`.
+- Logo: `app/icones/logo.png` é um recorte provisório da imagem de referência. Troque pelo arquivo oficial com o mesmo nome (fundo branco ou transparente).
+- Fotos: `app/fotos/` também tem recortes provisórios, em baixa resolução. Aparecem quando o nome da refeição combina (lista `FOTOS` em `app.js`); as demais refeições ficam com um ícone. No catálogo, cada receita pode ter o campo `foto`.
 - Catálogo: siga o formato no topo de `app/catalogo.js`. Tudo ali fica visível a quem abrir o link, então inclua só nomes e ingredientes, não o modo de preparo.
 
 ## Testes

@@ -10,14 +10,14 @@ const Pdf = (() => {
 
   async function gerar({ semana, refeicoes, itens, exemplo }) {
     const N = Nucleo, Doc = await carregar(), d = new Doc({ unit: 'mm', format: 'a4' });
-    const X = 12, L = 186, FIM = 285, folha = [31, 74, 51], tinta = [32, 43, 35], suave = [90, 105, 93];
+    const X = 12, L = 186, FIM = 285, folha = [0, 65, 34], tinta = [32, 43, 35], suave = [90, 105, 93];
     let y = 18;
     const fonte = (t, b, c = tinta) => { d.setFont('helvetica', b ? 'bold' : 'normal'); d.setFontSize(t); d.setTextColor(...c); };
     fonte(17, 1, folha); d.text('Planejador Descomplicado', X, y);
     fonte(10, 0, suave); d.text(`Semana de ${N.periodoNum(semana)}${exemplo ? ' (exemplo)' : ''}`, X + L, y, { align: 'right' });
     y += 9; fonte(12, 1, folha); d.text('Cardápio', X, y); y += 3;
     const c0 = 26, cw = (L - c0) / 4;
-    d.setFillColor(223, 232, 214); d.rect(X, y, L, 7, 'F'); fonte(9, 1);
+    d.setFillColor(228, 240, 214); d.rect(X, y, L, 7, 'F'); fonte(9, 1);
     N.TIPOS.forEach((t, i) => d.text(t.nome, X + c0 + i * cw + 2, y + 4.8)); y += 7;
     N.DIAS.forEach((dia, n) => {
       fonte(9, 0);

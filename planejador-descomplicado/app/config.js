@@ -4,6 +4,5 @@
 window.CONFIG = {
   supabaseUrl: '',   // ex.: 'https://abcdefgh.supabase.co'
   supabaseKey: '',   // chave pública (anon / publishable)
-  suporte: '',       // e-mail ou WhatsApp exibido a quem não tem acesso
-  logo: ''           // ex.: 'icones/logo.png' (logo oficial, fundo transparente)
+  suporte: ''        // e-mail ou WhatsApp exibido a quem não tem acesso
 };

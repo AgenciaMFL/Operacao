@@ -3,24 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>Planejador Descomplicado</title>
-<meta name="claude:search" content="Planejador semanal de refeições com lista de compras, em português do Brasil. A pessoa escolhe a semana, anota café da manhã, almoço, lanche e jantar, envia ingredientes para a lista, marca itens no mercado, copia para o WhatsApp e salva em PDF. Visual limpo em verde-folha, sálvia e creme. Também: cardápio semanal, meal planner, grocery list.">
+<meta name="claude:search" content="Planejador semanal de refeições com lista de compras, em português do Brasil. A pessoa escolhe a semana, anota café da manhã, almoço, lanche e jantar, envia ingredientes para a lista, marca itens no mercado, copia para o WhatsApp e salva em PDF. Visual branco com verdes em degradê e fotos dos pratos. Também: cardápio semanal, meal planner, grocery list.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Organize as refeições da semana e a lista de compras em um só lugar.">
-<meta name="theme-color" content="#1f4a33">
+<meta name="theme-color" content="#3b800e">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Planejador">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wdth,wght@87.5,400..800&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <header class="topo">
-  <div class="topo-in">
-    <div class="marca"><span id="logo">Receitas Descomplicadas</span><h1>Planejador Descomplicado</h1></div>
-    <p id="salvo" role="status"></p>
-  </div>
+  <img id="logo" src="icones/logo.png" width="678" height="252" alt="Receitas Descomplicadas">
+  <div><h1>Planejador<span class="so-leitor"> Descomplicado</span></h1><p id="salvo" role="status"></p></div>
 </header>
 <p id="aviso" class="aviso"></p>
 
@@ -28,15 +26,19 @@
 
 <main id="app" hidden>
   <div id="faixa"></div>
-  <nav id="semana" class="semana" aria-label="Escolher semana"></nav>
+  <div id="cabeca"></div>
   <div class="colunas">
     <section id="painel-semana" aria-label="Minha semana"></section>
     <section id="painel-lista" aria-label="Lista de compras">
-      <div class="lista-cab"><h2>Lista de compras</h2><p id="conta"></p></div>
+      <h2>Lista de compras</h2>
+      <div id="nav-lista"></div>
+      <div id="progresso"></div>
+      <div class="seg" id="seg-lista" role="group" aria-label="Situação dos itens">
+        <button data-a="verSt" data-v="comprar">A comprar</button><button data-a="verSt" data-v="tenho">Já tenho</button><button data-a="verSt" data-v="comprado">Comprado</button></div>
       <form id="rapido" autocomplete="off">
-        <div class="linha"><label class="so-leitor" for="r-nome">Novo item</label>
-          <input id="r-nome" placeholder="Novo item, ex.: 2 kg de batata" enterkeyhint="done" maxlength="200">
-          <button class="btn quad" aria-label="Adicionar item"><svg><use href="#i-mais"/></svg></button></div>
+        <div class="linha"><label class="so-leitor" for="r-nome">Adicionar item</label>
+          <input id="r-nome" placeholder="Adicionar item" enterkeyhint="done" maxlength="200">
+          <button class="mais" aria-label="Adicionar item"><svg><use href="#i-mais"/></svg></button></div>
         <div class="linha extra" id="r-extra" hidden>
           <label>Quantidade<input id="r-qtd" inputmode="decimal" placeholder="opcional" maxlength="9"></label>
           <label>Unidade<select id="r-un"></select></label>
@@ -46,11 +48,11 @@
     </section>
   </div>
   <div class="barra">
-    <div class="acao"><button class="btn largo" id="principal"></button></div>
-    <div class="abas" role="group" aria-label="Seções do app">
-      <button data-a="aba" data-v="semana"><svg><use href="#i-cal"/></svg>Minha semana</button>
-      <button data-a="aba" data-v="lista"><svg><use href="#i-cesta"/></svg>Lista de compras<b id="badge"></b></button>
-    </div>
+    <div class="acao" id="acao"><button class="btn largo" data-a="nova"><svg><use href="#i-mais"/></svg>Adicionar refeição</button></div>
+    <nav class="abas" aria-label="Seções do app">
+      <button data-a="aba" data-v="semana"><svg><use href="#i-cal"/></svg>Planejador</button>
+      <button data-a="aba" data-v="lista"><svg><use href="#i-carro"/></svg>Compras</button>
+    </nav>
   </div>
 </main>
 
@@ -67,11 +69,10 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-pontos" viewBox="0 0 24 24"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="3"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 6.5h16v13H4zM4 11h16M8.5 4v4M15.5 4v4"/></symbol>
-  <symbol id="i-cesta" viewBox="0 0 24 24"><path d="M3.5 10h17l-2 9.5h-13zM8 10l3-6M16 10l-3-6M9.5 13.5v3M14.5 13.5v3"/></symbol>
+  <symbol id="i-carro" viewBox="0 0 24 24"><path d="M2.500 4H5l2.600 11h10.600L20.500 7.500H6M9 19.500v.01M17 19.500v.01"/></symbol>
+  <symbol id="i-prato" viewBox="0 0 24 24"><path d="M7 3v7M4.500 3v4.500a2.500 2.500 0 0 0 5 0V3M7 10v11M17 21v-7M17 14c-2.500 0-3-3-3-5.500S15.500 3 17 3z"/></symbol>
   <symbol id="i-copia" viewBox="0 0 24 24"><path d="M8.5 8.5h11v11h-11zM15.500 8.500v-4h-11v11h4"/></symbol>
   <symbol id="i-imp" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></symbol>
-  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8-8 8-8-8zM8.500 8.500v.01"/></symbol>
-  <symbol id="i-casa" viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v9H4zM10 20v-6h4v6"/></symbol>
 </svg>
 <script src="config.js"></script>
 <script src="catalogo.js"></script>
